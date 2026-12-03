@@ -31,6 +31,9 @@
 - [x] Prices can be typed as 4000 and display as ₪4,000
 - [x] A batch with no price of its own follows the course price (including the sale)
 
+## v1.0.8: admin login
+- [x] Login window: the password field is full width and aligned with the button
+
 ## Waiting on Nitzan
 - [x] GitHub repo created: Nitzangold3611/ngqa-website (`dev` branch pushed)
 - [x] Netlify project ngqa-website linked to the repo (test address: https://ngqa-website.netlify.app; deploys from `dev` until launch)

@@ -17,3 +17,6 @@ About-page image from the admin, social icons in the footer, WhatsApp Business n
 
 ## 1.0.7 (2026-12-03), on dev
 Sale prices: full price crossed out next to the sale price, separate admin fields for courses and batches.
+
+## 1.0.8 (2026-12-03), on dev
+Admin login window: password field aligned.

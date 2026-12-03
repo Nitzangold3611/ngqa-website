@@ -95,3 +95,7 @@ a { color: var(--teal-d); }
   .row .thumb { display: none; }
   .lead dl { grid-template-columns: 1fr; }
 }
+.login-box label { display: grid; gap: 6px; font-weight: 600; font-size: 14px; }
+.login-box input { font: 15px "IBM Plex Sans Hebrew", sans-serif; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; width: 100%; background: #fbfcfc; color: var(--ink); }
+.login-box input:focus { outline: none; border-color: var(--teal-d); background: #fff; box-shadow: 0 0 0 3px rgba(22, 193, 185, .25); }
+.login-box .btn { justify-content: center; padding: 10px 16px; }

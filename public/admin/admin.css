@@ -32,7 +32,7 @@ a { color: var(--teal-d); }
 .badge { background: var(--orange); color: var(--ink); border-radius: 999px; font-size: 12px; font-weight: 700; padding: 0 8px; }
 .side-foot { margin-top: auto; display: flex; justify-content: space-between; }
 .side-foot a, .side-foot .linkbtn { color: #a9f0eb; }
-.view { padding: 28px clamp(16px, 3vw, 40px); max-width: 1100px; width: 100%; }
+.view { padding: 28px clamp(16px, 3vw, 48px); width: 100%; min-width: 0; }
 .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
 .bar h1 { margin: 0; }
 .bar .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -83,7 +83,7 @@ a { color: var(--teal-d); }
 .filters { display: flex; gap: 8px; flex-wrap: wrap; }
 .filters select { font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); }
 .empty { background: #fff; border: 1px dashed var(--line); border-radius: 14px; padding: 30px; text-align: center; color: var(--ink-3); }
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
 .cards a { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px; text-decoration: none; color: var(--ink); }
 .cards a:hover { border-color: var(--teal); }
 .cards strong { display: block; font-family: "Secular One", sans-serif; font-size: 2rem; font-weight: 400; color: var(--teal-d); }
@@ -99,3 +99,4 @@ a { color: var(--teal-d); }
 .login-box input { font: 15px "IBM Plex Sans Hebrew", sans-serif; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; width: 100%; background: #fbfcfc; color: var(--ink); }
 .login-box input:focus { outline: none; border-color: var(--teal-d); background: #fff; box-shadow: 0 0 0 3px rgba(22, 193, 185, .25); }
 .login-box .btn { justify-content: center; padding: 10px 16px; }
+.form { max-width: none; }

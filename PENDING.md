@@ -34,6 +34,10 @@
 ## v1.0.8: admin login
 - [x] Login window: the password field is full width and aligned with the button
 
+## v1.0.9: full-width admin
+- [x] The admin spans the full screen width (no longer capped at 1100px)
+- [x] Dashboard: the 5 boxes sit in one row and wrap only on narrow screens
+
 ## Waiting on Nitzan
 - [x] GitHub repo created: Nitzangold3611/ngqa-website (`dev` branch pushed)
 - [x] Netlify project ngqa-website linked to the repo (test address: https://ngqa-website.netlify.app; deploys from `dev` until launch)

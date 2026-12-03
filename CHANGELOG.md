@@ -11,3 +11,6 @@ Header: menu on the right, logo on the left.
 
 ## 1.0.3 (2026-12-03), on dev
 About page: certifications and technologies sidebar removed.
+
+## 1.0.4–1.0.6 (2026-12-03), on dev
+About-page image from the admin, social icons in the footer, WhatsApp Business number and opening message editable in the admin.

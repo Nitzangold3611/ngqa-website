@@ -21,6 +21,11 @@
 ## v1.0.3: about page
 - [x] Removed the sidebar (certifications, tools and technologies, buttons); the content spans a wider area
 
+## v1.0.4–1.0.6: image, social networks, WhatsApp
+- [x] About page: optional image on the left side, uploaded in the admin (Settings → About). No image = text only
+- [x] Footer: social media icons (LinkedIn, Instagram, Facebook, TikTok, YouTube, X, WhatsApp). Links are set in the admin; an empty field hides the icon
+- [x] WhatsApp Business: number and default opening message editable in the admin; every WhatsApp button on the site (floating button, footer, contact, courses) uses them
+
 ## Waiting on Nitzan
 - [x] GitHub repo created: Nitzangold3611/ngqa-website (`dev` branch pushed)
 - [x] Netlify project ngqa-website linked to the repo (test address: https://ngqa-website.netlify.app; deploys from `dev` until launch)

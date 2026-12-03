@@ -3,7 +3,10 @@
 > **Working rule (from 2026-12-03, 19:13):** changes are saved locally only (commits on `dev`, not pushed). Nothing goes to GitHub or Netlify until Nitzan says "upload". Every push triggers a deploy.
 
 ## ⏳ Waiting to upload (local only, not on GitHub or Netlify)
-_(nothing at the moment)_
+
+### v1.1.1: mobile fixes
+- [ ] Footer: the logo (and the text below it) is centered on mobile
+- [ ] Home: the three buttons (Courses, Build a site, Consulting for companies) sit in one row on mobile, down to a 360px-wide screen
 
 ## ✅ Already uploaded to `dev` (shows on ngqa-website.netlify.app)
 

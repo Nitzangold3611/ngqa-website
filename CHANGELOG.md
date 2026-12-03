@@ -26,3 +26,6 @@ Full-width admin; dashboard boxes in one row.
 
 ## 1.1.0 (2026-12-03), on dev
 Course SEO, a page and share link for every batch, editable course URL with redirects from old addresses.
+
+## 1.1.1 (2026-12-04), local, not uploaded
+Mobile: footer logo centered, three hero buttons in one row.

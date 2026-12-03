@@ -10,6 +10,11 @@
 - [x] Redirects from old course URLs to new ones
 - [x] SEO: titles, descriptions, Open Graph image, sitemap.xml, robots.txt, JSON-LD
 
+## v1.0.1: full-width layout
+- [x] Content spans the full screen width (instead of a 1160px middle column), with a side margin
+- [x] Course, article and project grids add columns on wide screens; home shows 4 courses
+- [x] Hero headline grows on large screens; career timeline in two columns
+
 ## Waiting on Nitzan
 - [x] GitHub repo created: Nitzangold3611/ngqa-website (`dev` branch pushed)
 - [x] Netlify project ngqa-website linked to the repo (test address: https://ngqa-website.netlify.app; deploys from `dev` until launch)

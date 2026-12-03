@@ -15,6 +15,9 @@
 - [x] Course, article and project grids add columns on wide screens; home shows 4 courses
 - [x] Hero headline grows on large screens; career timeline in two columns
 
+## v1.0.2: header
+- [x] Top menu aligned to the right, logo moved to the left (on mobile: menu button on the right, logo on the left)
+
 ## Waiting on Nitzan
 - [x] GitHub repo created: Nitzangold3611/ngqa-website (`dev` branch pushed)
 - [x] Netlify project ngqa-website linked to the repo (test address: https://ngqa-website.netlify.app; deploys from `dev` until launch)

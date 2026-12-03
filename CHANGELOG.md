@@ -5,3 +5,6 @@ The new NGQA site: everything from the old site, plus a website-development page
 
 ## 1.0.1 (2026-12-03), on dev
 Full-width layout: content spans the full screen width, card grids add columns on wide screens.
+
+## 1.0.2 (2026-12-03), on dev
+Header: menu on the right, logo on the left.

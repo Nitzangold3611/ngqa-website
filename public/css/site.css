@@ -64,7 +64,9 @@ p { margin: 0 0 1em; }
 /* header */
 .hdr { position: sticky; top: 0; z-index: 50; background: rgba(246, 248, 248, .92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .hdr-in { display: flex; align-items: center; justify-content: space-between; min-height: 72px; gap: 24px; }
+.brand { order: 2; }
 .brand img { width: 118px; height: auto; }
+.nav, .menu-btn { order: 1; }
 .nav { display: flex; align-items: center; gap: 4px; }
 .nav a:not(.btn) { padding: 8px 12px; border-radius: 999px; color: var(--ink); text-decoration: none; font-weight: 500; font-size: .98rem; }
 .nav a:not(.btn):hover { background: var(--mist); }

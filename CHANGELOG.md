@@ -23,3 +23,6 @@ Admin login window: password field aligned.
 
 ## 1.0.9 (2026-12-03), on dev
 Full-width admin; dashboard boxes in one row.
+
+## 1.1.0 (2026-12-03), local, not uploaded
+Course SEO, a page and share link for every batch, editable course URL with redirects from old addresses.

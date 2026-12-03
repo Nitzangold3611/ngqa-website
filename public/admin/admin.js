@@ -95,6 +95,39 @@ function renderDashboard() {
   ${upcoming === 0 ? `<p class="empty" style="margin-top:24px">אין מחזורים עתידיים פתוחים, ולכן לוח המחזורים באתר מציג הודעה שאין מחזורים. <a href="#c/batches/new">להוספת מחזור</a></p>` : ""}`;
 }
 
+// ---------- batch sharing ----------
+function batchSlug(b) {
+  const dup = DATA.batches.some((x) => x.id !== b.id && x.course_id === b.course_id && x.start_date === b.start_date);
+  return dup ? `${b.start_date}-${String(b.id).slice(0, 4)}` : b.start_date;
+}
+function batchUrl(b) {
+  const c = DATA.courses.find((x) => x.id === b.course_id);
+  return c && b.start_date ? `${location.origin}/courses/${c.slug}/${batchSlug(b)}` : "";
+}
+function batchShareHTML(b) {
+  const url = batchUrl(b);
+  if (!url) return "";
+  const c = DATA.courses.find((x) => x.id === b.course_id);
+  const [y, m, d] = b.start_date.split("-");
+  const text = `${c.title}: מחזור חדש נפתח ב-${Number(d)}.${Number(m)}.${y.slice(2)}${b.days ? ", " + b.days : ""}${b.time ? " " + b.time : ""}`;
+  const u = encodeURIComponent(url), t = encodeURIComponent(text);
+  return `<div class="share-box"><div><strong>קישור לשיתוף המחזור</strong><small>הכותרת, התיאור והתמונה בשיתוף נלקחים מהגדרות ה-SEO של הקורס</small></div>
+    <div class="share-row"><input type="text" readonly value="${esc(url)}" dir="ltr" onclick="this.select()"><button type="button" class="btn sm" data-copy="${esc(url)}">העתקה</button></div>
+    <div class="share-row">
+      <a class="btn sm ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${t}%20${u}">וואטסאפ</a>
+      <a class="btn sm ghost" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${u}">פייסבוק</a>
+      <a class="btn sm ghost" target="_blank" rel="noopener" href="https://www.linkedin.com/sharing/share-offsite/?url=${u}">לינקדאין</a>
+      <a class="btn sm ghost" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${t}&url=${u}">X</a>
+      <a class="btn sm ghost" target="_blank" rel="noopener" href="https://t.me/share/url?url=${u}&text=${t}">טלגרם</a>
+      <a class="btn sm ghost" target="_blank" rel="noopener" href="${esc(url)}">פתיחת העמוד</a>
+    </div></div>`;
+}
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-copy]");
+  if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.copy); toast("הקישור הועתק ✓"); } catch { toast("לא הצלחתי להעתיק, סמנו את הקישור והעתיקו ידנית", true); }
+});
+
 // ---------- lists ----------
 function itemTitle(name, it) {
   if (name === "batches") {
@@ -131,10 +164,18 @@ function renderList(name) {
       if (name === "faq") sub = it.page === "webdev" ? "עמוד פיתוח אתרים" : "דף הבית";
       return `<div class="row">${img ? `<img class="thumb" src="${esc(img)}" alt="">` : `<span class="thumb"></span>`}
         <div><div class="t">${esc(itemTitle(name, it))}${hidden ? '<span class="pill off">מוסתר</span>' : ""}${name === "batches" && it.status ? `<span class="pill">${{ open: "פתוח", full: "מלא", closed: "סגור" }[it.status] || it.status}</span>` : ""}</div><div class="sub">${esc(sub)}</div></div>
-        <div class="acts"><a class="btn sm" href="#c/${name}/${it.id}">עריכה</a><button class="btn sm ghost" data-dup="${it.id}">שכפול</button><button class="btn sm danger" data-del="${it.id}">מחיקה</button></div></div>`;
+        <div class="acts"><a class="btn sm" href="#c/${name}/${it.id}">עריכה</a>${name === "batches" && batchUrl(it) ? `<button class="btn sm ghost" data-sharetoggle="${it.id}">שיתוף</button>` : ""}<button class="btn sm ghost" data-dup="${it.id}">שכפול</button><button class="btn sm danger" data-del="${it.id}">מחיקה</button></div></div>`;
     })
     .join("")}</div>` : `<p class="empty">אין עדיין פריטים. <a href="#c/${name}/new">להוספת ${sch.item}</a></p>`}`;
   view.onclick = async (e) => {
+    const st = e.target.closest("[data-sharetoggle]");
+    if (st) {
+      const row = st.closest(".row");
+      const open = row.nextElementSibling?.classList.contains("share-wrap");
+      document.querySelectorAll(".share-wrap").forEach((x) => x.remove());
+      if (!open) row.insertAdjacentHTML("afterend", `<div class="share-wrap">${batchShareHTML(DATA.batches.find((x) => x.id === st.dataset.sharetoggle))}</div>`);
+      return;
+    }
     const del = e.target.closest("[data-del]");
     const dup = e.target.closest("[data-dup]");
     if (del) {
@@ -171,7 +212,7 @@ function fieldHTML(f, val, path) {
   const name = `data-path="${esc(path)}"`;
   switch (f.type) {
     case "bool": return `<label class="f bool"><input type="checkbox" ${name} data-type="bool" ${v ? "checked" : ""}><span>${esc(f.label)}</span></label>`;
-    case "textarea": return `<label class="f"><span>${esc(f.label)}</span><textarea ${name} rows="${f.rows || 4}">${esc(v)}</textarea></label>`;
+    case "textarea": return `<label class="f"><span>${esc(f.label)}</span><textarea ${name} rows="${f.rows || 4}"${f.max ? ` data-max="${f.max}"` : ""}>${esc(v)}</textarea>${f.max ? `<small class="hint count"></small>` : ""}</label>`;
     case "number": return `<label class="f"><span>${esc(f.label)}</span><input type="number" ${name} data-type="number" value="${esc(v)}"></label>`;
     case "date": return `<label class="f"><span>${esc(f.label)}</span><input type="date" ${name} value="${esc(v)}"></label>`;
     case "select": return `<label class="f"><span>${esc(f.label)}</span><select ${name}>${f.options.map((o) => `<option value="${esc(o)}"${o === v ? " selected" : ""}>${esc(f.optionLabels?.[o] || o)}</option>`).join("")}</select></label>`;
@@ -185,7 +226,7 @@ function fieldHTML(f, val, path) {
       const arr = Array.isArray(v) ? v : [];
       return `<div class="f"><span>${esc(f.label)}</span><div class="obj-list" data-objlist="${esc(path)}">${arr.map((o, i) => objRow(f, o, `${path}.${i}`, i)).join("")}</div><button type="button" class="btn sm ghost" data-addrow="${esc(path)}" style="justify-self:start">+ הוספה</button></div>`;
     }
-    default: return `<label class="f"><span>${esc(f.label)}${f.required ? " *" : ""}</span><input type="text" ${name} value="${esc(v)}"${f.key === "slug" || f.key === "url" || f.key?.endsWith("_url") ? ' dir="ltr"' : ""}></label>`;
+    default: return `<label class="f"><span>${esc(f.label)}${f.required ? " *" : ""}</span><input type="text" ${name} value="${esc(v)}"${f.key === "slug" || f.key === "url" || f.key?.endsWith("_url") ? ' dir="ltr"' : ""}${f.max ? ` data-max="${f.max}"` : ""}${f.prefix ? ` data-prefix="${esc(f.prefix)}"` : ""}>${f.prefix ? `<small class="hint" dir="ltr">${esc(location.origin + f.prefix + (v || ""))}</small>` : ""}${f.max ? `<small class="hint count"></small>` : ""}</label>`;
   }
 }
 function objRow(f, o, path, i) {
@@ -222,8 +263,20 @@ function readEl(el) {
   return el.value;
 }
 
+function updateHints(root) {
+  root.querySelectorAll("[data-max]").forEach((el) => {
+    const c = el.parentElement.querySelector(".count");
+    const n = el.value.length, max = Number(el.dataset.max);
+    c.textContent = `${n} / ${max} תווים${n > max ? " – ארוך מדי, גוגל יקצר" : ""}`;
+    c.classList.toggle("over", n > max);
+  });
+  root.querySelectorAll("[data-prefix]").forEach((el) => {
+    el.parentElement.querySelector(".hint").textContent = location.origin + el.dataset.prefix + el.value;
+  });
+}
 function wireForm(root, fields) {
-  root.addEventListener("input", () => (dirty = true));
+  updateHints(root);
+  root.addEventListener("input", () => { dirty = true; updateHints(root); });
   root.addEventListener("change", async (e) => {
     dirty = true;
     const up = e.target.closest("[data-upload]");
@@ -280,7 +333,7 @@ function renderEdit(name, id) {
   if (isNew && "order" in (sch.fields.reduce((a, f) => ((a[f.key] = 1), a), {}))) it.order = DATA[name].length + 1;
   const viewUrl = name === "courses" && !isNew ? `/courses/${it.slug}` : name === "posts" && !isNew ? `/blog/${it.slug}` : "";
   view.innerHTML = `<div class="bar"><h1>${isNew ? `${sch.item} חדש` : esc(itemTitle(name, it))}</h1><div class="actions">${viewUrl ? `<a class="btn ghost" href="${viewUrl}" target="_blank">צפייה באתר</a>` : ""}<a class="btn ghost" href="#c/${name}">חזרה לרשימה</a></div></div>
-  <form class="form" id="edit">${sch.fields.map((f) => fieldHTML(f, it[f.key], f.key)).join("")}
+  <form class="form" id="edit">${name === "batches" && !isNew ? batchShareHTML(it) : ""}${sch.fields.map((f) => (f.group ? `<h2>${esc(f.group)}</h2>` : fieldHTML(f, it[f.key], f.key))).join("")}
   <div class="sticky-save"><button class="btn orange" type="submit">שמירה</button><a class="btn ghost" href="#c/${name}">ביטול</a></div></form>`;
   const form = $("#edit");
   wireForm(form, sch.fields);

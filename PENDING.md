@@ -1,4 +1,18 @@
-# Pending changes (on `dev`, not yet in production)
+# Pending changes
+
+> **Working rule (from 2026-12-03, 19:13):** changes are saved locally only (commits on `dev`, not pushed). Nothing goes to GitHub or Netlify until Nitzan says "upload". Every push triggers a deploy.
+
+## ⏳ Waiting to upload (local only, not on GitHub or Netlify)
+
+### v1.1.0: course SEO, batch sharing, course URL
+- [ ] Every course has SEO fields in the admin: title for Google, description for Google (with a character counter), image for sharing on social networks (1200×630). Empty = falls back to the course name, short description and image
+- [ ] Every batch has its own page with a readable address: `/courses/<course>/<start-date>`, for example `/courses/ctfl/2027-02-07`. The page pulls its SEO from the course and adds the batch details (date, days, hours, location) to the title and description
+- [ ] Batch sharing: a "share" button on every batch in the schedule and on the course and batch pages (WhatsApp, Facebook, LinkedIn, X, Telegram, copy link; on a phone it opens the device share sheet). In the admin, every batch has a "share" button with the link and share buttons
+- [ ] Course URL: the "course URL on the site" field shows the full address live. When the address changes, the old one is kept automatically and redirects (301) to the new one, including old batch links. Works for articles too
+- [ ] The batch pages are in sitemap.xml, and the course page includes the batches in structured data for Google
+
+## ✅ Already uploaded to `dev` (shows on ngqa-website.netlify.app)
+
 
 ## v1.0.0: the new site (not yet deployed)
 - [x] All content from the old site moved over: 7 courses, 8 batches, 6 articles, 7 testimonials, 8 clients, FAQ, about, privacy

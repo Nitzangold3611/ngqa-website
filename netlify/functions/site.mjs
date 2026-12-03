@@ -36,13 +36,24 @@ export async function renderPath(pathname, search = "") {
   if (path === "/privacy") return html(R.privacyPage(data));
   if (path === "/sitemap.xml") return new Response(R.sitemap(data), { headers: { "content-type": "application/xml; charset=utf-8" } });
   let m;
-  if ((m = path.match(/^\/courses\/([^/]+)$/))) {
+  if ((m = path.match(/^\/courses\/([^/]+)(?:\/([^/]+))?$/))) {
     const slug = decodeURIComponent(m[1]);
-    if (OLD_SLUGS[slug]) return redirect("/courses/" + OLD_SLUGS[slug]);
+    const sub = m[2] ? decodeURIComponent(m[2]) : "";
+    const rest = sub ? "/" + sub : "";
+    if (OLD_SLUGS[slug]) return redirect("/courses/" + OLD_SLUGS[slug] + rest);
+    // A course whose URL was changed in the admin keeps its old URLs as redirects.
+    const moved = data.courses.find((x) => (x.old_slugs || []).includes(slug) && x.slug !== slug);
+    if (moved) return redirect("/courses/" + moved.slug + rest + (search || ""));
     const c = data.courses.find((x) => x.slug === slug && x.is_visible !== false);
-    if (c) return html(R.coursePage(data, c, q.get("batch") || ""));
+    if (c && !sub) return html(R.coursePage(data, c, q.get("batch") || ""));
+    if (c && sub) {
+      const b = data.batches.find((x) => x.course_id === c.id && R.batchSlug(x, data.batches) === sub);
+      if (b) return html(R.coursePage(data, c, b.id, b));
+    }
   }
   if ((m = path.match(/^\/blog\/([^/]+)$/))) {
+    const movedPost = data.posts.find((x) => (x.old_slugs || []).includes(decodeURIComponent(m[1])) && x.slug !== decodeURIComponent(m[1]));
+    if (movedPost) return redirect("/blog/" + movedPost.slug);
     const p = data.posts.find((x) => x.slug === decodeURIComponent(m[1]) && x.is_published !== false);
     if (p) return html(R.postPage(data, p));
   }

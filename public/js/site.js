@@ -38,6 +38,40 @@
     q.querySelector("blockquote").after(more);
   });
 
+  // Share buttons (batch / course): native share sheet on phones, otherwise a small menu.
+  let menu = null;
+  const closeMenu = () => { if (menu) { menu.remove(); menu = null; } };
+  document.addEventListener("click", async (e) => {
+    const btn = e.target.closest(".share-btn");
+    if (!btn) { if (menu && !e.target.closest(".share-menu")) closeMenu(); return; }
+    const url = location.origin + btn.dataset.sharePath;
+    const text = btn.dataset.shareText || document.title;
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      try { await navigator.share({ title: text, text, url }); } catch {}
+      return;
+    }
+    if (menu && menu.dataset.for === url) return closeMenu();
+    closeMenu();
+    const u = encodeURIComponent(url), t = encodeURIComponent(text);
+    menu = document.createElement("div");
+    menu.className = "share-menu";
+    menu.dataset.for = url;
+    menu.setAttribute("role", "menu");
+    menu.innerHTML = [
+      ["וואטסאפ", `https://wa.me/?text=${t}%20${u}`],
+      ["פייסבוק", `https://www.facebook.com/sharer/sharer.php?u=${u}`],
+      ["לינקדאין", `https://www.linkedin.com/sharing/share-offsite/?url=${u}`],
+      ["X", `https://x.com/intent/post?text=${t}&url=${u}`],
+      ["טלגרם", `https://t.me/share/url?url=${u}&text=${t}`],
+    ].map(([l, h]) => `<a role="menuitem" href="${h}" target="_blank" rel="noopener">${l}</a>`).join("") + `<button type="button" role="menuitem" data-copy>העתקת קישור</button>`;
+    btn.after(menu);
+    menu.querySelector("[data-copy]").addEventListener("click", async (ev) => {
+      try { await navigator.clipboard.writeText(url); ev.target.textContent = "הקישור הועתק ✓"; } catch { ev.target.textContent = url; }
+    });
+    menu.querySelector("a").focus();
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenu(); });
+
   const MESSAGES = {
     registration: "בקשת ההרשמה התקבלה. נחזור אליכם בהקדם לאישור ולפרטי התשלום.",
     newsletter: "נרשמתם. מאמרים חדשים יגיעו אליכם למייל.",

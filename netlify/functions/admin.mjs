@@ -51,6 +51,24 @@ export async function handleAdmin(req) {
     const { items } = await req.json();
     const err = validItems(name, items);
     if (err) return json({ error: err }, 400);
+    // Remember previous URLs so old links (shared posts, Google) redirect to the new one.
+    if (name === "courses" || name === "posts") {
+      const prev = Object.fromEntries((await getCollection(name)).map((x) => [x.id, x]));
+      for (const it of items) {
+        const before = prev[it.id];
+        const olds = new Set([...(before?.old_slugs || []), ...(it.old_slugs || [])]);
+        if (before && before.slug && before.slug !== it.slug) olds.add(before.slug);
+        olds.delete(it.slug);
+        it.old_slugs = [...olds];
+      }
+      const taken = new Map();
+      for (const it of items) for (const s of [it.slug, ...it.old_slugs]) {
+        if (taken.has(s) && taken.get(s) !== it.id) {
+          if (s === it.slug) return json({ error: `הכתובת "${s}" כבר בשימוש (כרגע או בעבר) בפריט אחר` }, 400);
+          it.old_slugs = it.old_slugs.filter((x) => x !== s);
+        } else taken.set(s, it.id);
+      }
+    }
     await saveCollection(name, items);
     await purge();
     return json({ ok: true });

@@ -11,8 +11,8 @@
 - [x] SEO: titles, descriptions, Open Graph image, sitemap.xml, robots.txt, JSON-LD
 
 ## Waiting on Nitzan
-- [ ] Create an empty GitHub repo (suggestion: `ngqa-website`) so I can push the `dev` branch
-- [ ] Approve creating a new Netlify site and a test deploy (preview, not the domain)
+- [x] GitHub repo created: Nitzangold3611/ngqa-website (`dev` branch pushed)
+- [ ] Open a Netlify project and link it to the repo (Nitzan is doing this)
 - [ ] Set an admin password (`ADMIN_PASSWORD`) in Netlify
 - [ ] Check the content: there are no future batches (all the old site's batches have passed), and some course descriptions repeat the title
 - [ ] Final step: point the ngqa.net domain to Netlify (DNS), after approval

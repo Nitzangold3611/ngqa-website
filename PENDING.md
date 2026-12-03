@@ -12,7 +12,7 @@
 
 ## Waiting on Nitzan
 - [x] GitHub repo created: Nitzangold3611/ngqa-website (`dev` branch pushed)
-- [ ] Open a Netlify project and link it to the repo (Nitzan is doing this)
-- [ ] Set an admin password (`ADMIN_PASSWORD`) in Netlify
+- [x] Netlify project ngqa-website linked to the repo (test address: https://ngqa-website.netlify.app; deploys from `dev` until launch)
+- [x] Admin password set in Netlify
 - [ ] Check the content: there are no future batches (all the old site's batches have passed), and some course descriptions repeat the title
 - [ ] Final step: point the ngqa.net domain to Netlify (DNS), after approval

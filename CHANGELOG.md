@@ -14,3 +14,6 @@ About page: certifications and technologies sidebar removed.
 
 ## 1.0.4–1.0.6 (2026-12-03), on dev
 About-page image from the admin, social icons in the footer, WhatsApp Business number and opening message editable in the admin.
+
+## 1.0.7 (2026-12-03), on dev
+Sale prices: full price crossed out next to the sale price, separate admin fields for courses and batches.

@@ -26,6 +26,11 @@
 - [x] Footer: social media icons (LinkedIn, Instagram, Facebook, TikTok, YouTube, X, WhatsApp). Links are set in the admin; an empty field hides the icon
 - [x] WhatsApp Business: number and default opening message editable in the admin; every WhatsApp button on the site (floating button, footer, contact, courses) uses them
 
+## v1.0.7: sale prices
+- [x] Courses and batches: separate "full price" and "sale price" fields in the admin. With a sale, the full price shows crossed out next to the sale price (course cards, course page, batch schedule)
+- [x] Prices can be typed as 4000 and display as ₪4,000
+- [x] A batch with no price of its own follows the course price (including the sale)
+
 ## Waiting on Nitzan
 - [x] GitHub repo created: Nitzangold3611/ngqa-website (`dev` branch pushed)
 - [x] Netlify project ngqa-website linked to the repo (test address: https://ngqa-website.netlify.app; deploys from `dev` until launch)

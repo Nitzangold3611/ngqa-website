@@ -411,3 +411,9 @@ p { margin: 0 0 1em; }
 .social a { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .08); color: #fff; transition: background .15s, color .15s; }
 .social a:hover, .social a:focus-visible { background: var(--teal); color: var(--ink); text-decoration: none; }
 .social svg { width: 20px; height: 20px; }
+.price { display: inline-flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.price del { color: var(--ink-3); font-weight: 400; font-size: .88em; text-decoration-thickness: 1.5px; text-decoration-color: #c2410c; }
+.price strong { color: var(--ink); }
+.price del + strong { color: var(--orange-d); }
+.ccard-meta .price { margin-inline-start: auto; }
+.ccard-meta strong { margin-inline-start: 0; }

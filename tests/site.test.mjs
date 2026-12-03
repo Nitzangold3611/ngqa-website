@@ -53,3 +53,11 @@ test("admin login sets a working session", async () => {
   const bad = await handleAdmin(new Request("http://x/api/admin/collection/courses", { method: "PUT", headers: { cookie }, body: JSON.stringify({ items: [{ id: "1", title: "x", slug: "Bad Slug" }] }) }));
   assert.equal(bad.status, 400);
 });
+test("price formatting", async () => {
+  const { fmtPrice } = await import("../lib/render.mjs");
+  assert.equal(fmtPrice("4000"), "₪4,000");
+  assert.equal(fmtPrice("₪4,000"), "₪4,000");
+  assert.equal(fmtPrice("5,499"), "₪5,499");
+  assert.equal(fmtPrice(""), "");
+  assert.equal(fmtPrice("לפי הצעת מחיר"), "לפי הצעת מחיר");
+});

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ניהול האתר | NGQA</title>
+<link rel="icon" href="/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&family=Secular+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/admin/admin.css?v=1.0.0">
+</head>
+<body>
+<div id="login" class="login" hidden>
+  <form id="login-form" class="login-box">
+    <img src="/img/ngqa-logo.png" alt="NGQA" width="160">
+    <h1>ניהול האתר</h1>
+    <label>סיסמה<input type="password" name="password" autocomplete="current-password" required autofocus></label>
+    <button class="btn" type="submit">כניסה</button>
+    <p class="err" role="alert"></p>
+  </form>
+</div>
+<div id="app" class="app" hidden>
+  <aside class="side">
+    <img src="/img/ngqa-logo.png" alt="NGQA" width="120">
+    <nav id="side-nav"></nav>
+    <div class="side-foot">
+      <a href="/" target="_blank">צפייה באתר</a>
+      <button type="button" id="logout" class="linkbtn">יציאה</button>
+    </div>
+  </aside>
+  <main id="view" class="view"></main>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="/admin/admin.js?v=1.0.0" type="module"></script>
+</body>
+</html>

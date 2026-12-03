@@ -1,0 +1,66 @@
+// Renders every public page on request, from the content stored in Netlify Blobs.
+import { getAll } from "../../lib/store.mjs";
+import * as R from "../../lib/render.mjs";
+
+const OLD_SLUGS = {
+  "jira-implementation": "ct-mat", "manual-testing-foundations": "ct-genai", "api-testing": "ct-ste",
+  "istqb-foundation": "ctfl", "ai-in-testing": "interview-prep", "test-automation-intro": "cv-linkedin",
+  "new-course-1788425824969": "playwright-ai",
+};
+
+const html = (body, status = 200) =>
+  new Response(body, {
+    status,
+    headers: {
+      "content-type": "text/html; charset=utf-8",
+      // Browsers revalidate; the CDN keeps a copy that the admin purges on every save.
+      "cache-control": "public, max-age=0, must-revalidate",
+      "netlify-cdn-cache-control": status === 200 ? "public, s-maxage=86400, stale-while-revalidate=600, durable" : "no-store",
+      "netlify-cache-tag": "pages",
+    },
+  });
+const redirect = (to) => new Response(null, { status: 301, headers: { location: to } });
+
+export async function renderPath(pathname, search = "") {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  const q = new URLSearchParams(search);
+  const data = await getAll();
+  if (path === "/") return html(R.home(data));
+  if (path === "/about") return html(R.about(data));
+  if (path === "/courses") return html(R.coursesPage(data));
+  if (path === "/courses/schedule") return html(R.schedulePage(data));
+  if (path === "/services") return html(R.servicesPage(data));
+  if (path === "/web-development") return html(R.webdevPage(data));
+  if (path === "/blog") return html(R.blogPage(data));
+  if (path === "/contact") return html(R.contactPage(data, q.get("topic") || ""));
+  if (path === "/privacy") return html(R.privacyPage(data));
+  if (path === "/sitemap.xml") return new Response(R.sitemap(data), { headers: { "content-type": "application/xml; charset=utf-8" } });
+  let m;
+  if ((m = path.match(/^\/courses\/([^/]+)$/))) {
+    const slug = decodeURIComponent(m[1]);
+    if (OLD_SLUGS[slug]) return redirect("/courses/" + OLD_SLUGS[slug]);
+    const c = data.courses.find((x) => x.slug === slug && x.is_visible !== false);
+    if (c) return html(R.coursePage(data, c, q.get("batch") || ""));
+  }
+  if ((m = path.match(/^\/blog\/([^/]+)$/))) {
+    const p = data.posts.find((x) => x.slug === decodeURIComponent(m[1]) && x.is_published !== false);
+    if (p) return html(R.postPage(data, p));
+  }
+  return html(R.notFound(data), 404);
+}
+
+export default async (req) => {
+  const url = new URL(req.url);
+  try {
+    return await renderPath(url.pathname, url.search);
+  } catch (e) {
+    console.error(e);
+    return new Response("שגיאה זמנית באתר. נסו לרענן בעוד רגע.", { status: 500, headers: { "content-type": "text/plain; charset=utf-8" } });
+  }
+};
+
+export const config = {
+  path: "/*",
+  excludedPath: ["/api/*", "/u/*", "/admin", "/admin/*", "/css/*", "/js/*", "/img/*", "/media/*"],
+  preferStatic: true,
+};

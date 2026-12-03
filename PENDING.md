@@ -1,0 +1,18 @@
+# Pending changes (on `dev`, not yet in production)
+
+## v1.0.0: the new site (not yet deployed)
+- [x] All content from the old site moved over: 7 courses, 8 batches, 6 articles, 7 testimonials, 8 clients, FAQ, about, privacy
+- [x] All images copied off Supabase (no dependency on the old developer's account)
+- [x] New design based on the logo colors
+- [x] New page: website development, with a portfolio (Parco as the flagship, Mamlechet HaYeladim, the courses site, ITCB systems)
+- [x] Full admin panel: courses, batches, articles, consulting services, development services, portfolio, testimonials, clients, FAQ, site settings and page content, image uploads, inquiries and registrations (including confirming a registration, which updates the seat count)
+- [x] Course registration form linked to a specific batch
+- [x] Redirects from old course URLs to new ones
+- [x] SEO: titles, descriptions, Open Graph image, sitemap.xml, robots.txt, JSON-LD
+
+## Waiting on Nitzan
+- [ ] Create an empty GitHub repo (suggestion: `ngqa-website`) so I can push the `dev` branch
+- [ ] Approve creating a new Netlify site and a test deploy (preview, not the domain)
+- [ ] Set an admin password (`ADMIN_PASSWORD`) in Netlify
+- [ ] Check the content: there are no future batches (all the old site's batches have passed), and some course descriptions repeat the title
+- [ ] Final step: point the ngqa.net domain to Netlify (DNS), after approval

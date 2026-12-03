@@ -404,3 +404,4 @@ p { margin: 0 0 1em; }
 .wa-float:hover { color: #fff; background: #178a45; }
 .nf h1 { margin-top: 8px; }
 .sched-when span[dir] { text-align: right; }
+.prose-wide { max-width: 1120px; }

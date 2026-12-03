@@ -18,6 +18,9 @@
 ## v1.0.2: header
 - [x] Top menu aligned to the right, logo moved to the left (on mobile: menu button on the right, logo on the left)
 
+## v1.0.3: about page
+- [x] Removed the sidebar (certifications, tools and technologies, buttons); the content spans a wider area
+
 ## Waiting on Nitzan
 - [x] GitHub repo created: Nitzangold3611/ngqa-website (`dev` branch pushed)
 - [x] Netlify project ngqa-website linked to the repo (test address: https://ngqa-website.netlify.app; deploys from `dev` until launch)

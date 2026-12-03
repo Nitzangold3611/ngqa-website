@@ -8,3 +8,6 @@ Full-width layout: content spans the full screen width, card grids add columns o
 
 ## 1.0.2 (2026-12-03), on dev
 Header: menu on the right, logo on the left.
+
+## 1.0.3 (2026-12-03), on dev
+About page: certifications and technologies sidebar removed.

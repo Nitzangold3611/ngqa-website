@@ -4,6 +4,11 @@
 
 ## ⏳ Waiting to upload (local only, not on GitHub or Netlify)
 
+### v1.1.2: accessibility
+- [ ] New accessibility statement page at `/accessibility`, with a link in the footer of every page: the adjustments made, how to use the site, tests performed, parts not fully accessible and alternatives, and accessibility coordinator details (Nitzan, phone, email)
+- [ ] The statement and coordinator details are editable in the admin: Settings → Accessibility
+- [ ] Accessibility fixes after an axe scan (WCAG 2.0/2.1 A+AA) of all pages, desktop and mobile: contrast of gray text and WhatsApp buttons, floating WhatsApp button inside a landmark, heading order on the courses and blog pages, main landmark on the admin login page. Result: 0 violations
+
 ### v1.1.1: mobile fixes
 - [ ] Footer: the logo (and the text below it) is centered on mobile
 - [ ] Home: the three buttons (Courses, Build a site, Consulting for companies) sit in one row on mobile, down to a 360px-wide screen

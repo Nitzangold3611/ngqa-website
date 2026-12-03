@@ -34,6 +34,7 @@ export async function renderPath(pathname, search = "") {
   if (path === "/blog") return html(R.blogPage(data));
   if (path === "/contact") return html(R.contactPage(data, q.get("topic") || ""));
   if (path === "/privacy") return html(R.privacyPage(data));
+  if (path === "/accessibility" || path === "/negishut") return html(R.accessibilityPage(data));
   if (path === "/sitemap.xml") return new Response(R.sitemap(data), { headers: { "content-type": "application/xml; charset=utf-8" } });
   let m;
   if ((m = path.match(/^\/courses\/([^/]+)(?:\/([^/]+))?$/))) {

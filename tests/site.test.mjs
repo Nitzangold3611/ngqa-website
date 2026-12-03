@@ -12,7 +12,7 @@ const { handleLead } = await import("../netlify/functions/lead.mjs");
 const { handleAdmin } = await import("../netlify/functions/admin.mjs");
 const seed = (await import("../lib/seed.mjs")).default;
 
-const pages = ["/", "/about", "/courses", "/courses/schedule", "/services", "/web-development", "/blog", "/contact", "/privacy",
+const pages = ["/", "/about", "/courses", "/courses/schedule", "/services", "/web-development", "/blog", "/contact", "/privacy", "/accessibility",
   ...seed.courses.map((c) => "/courses/" + c.slug), ...seed.posts.map((p) => "/blog/" + p.slug)];
 
 for (const p of pages) {

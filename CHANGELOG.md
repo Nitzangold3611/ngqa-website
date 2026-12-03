@@ -29,3 +29,6 @@ Course SEO, a page and share link for every batch, editable course URL with redi
 
 ## 1.1.1 (2026-12-04), local, not uploaded
 Mobile: footer logo centered, three hero buttons in one row.
+
+## 1.1.2 (2026-12-04), local, not uploaded
+Accessibility statement page + accessibility fixes (axe: 0 violations).

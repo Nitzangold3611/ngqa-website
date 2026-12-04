@@ -3,7 +3,10 @@
 > **Working rule (from 2026-12-03, 19:13):** changes are saved locally only (commits on `dev`, not pushed). Nothing goes to GitHub or Netlify until Nitzan says "upload". Every push triggers a deploy.
 
 ## ⏳ Waiting to upload (local only, not on GitHub or Netlify)
-_(nothing at the moment)_
+
+### v1.2.1: opening screen
+- [ ] Removed the "test run" panel (ngqa.test.ts) from the home page's opening screen in all 3 languages, and the similar panel from the 404 page
+- [ ] Option for an image beside the opening (Settings → Home page → "image beside the opening"). No image = text only
 
 ## ✅ Already uploaded to `dev` (shows on ngqa-website.netlify.app)
 

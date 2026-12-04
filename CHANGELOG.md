@@ -27,11 +27,11 @@ Full-width admin; dashboard boxes in one row.
 ## 1.1.0 (2026-12-03), on dev
 Course SEO, a page and share link for every batch, editable course URL with redirects from old addresses.
 
-## 1.1.1 (2026-12-04), local, not uploaded
+## 1.1.1 (2026-12-04), on dev
 Mobile: footer logo centered, three hero buttons in one row.
 
-## 1.1.2 (2026-12-04), local, not uploaded
+## 1.1.2 (2026-12-04), on dev
 Accessibility statement page + accessibility fixes (axe: 0 violations).
 
-## 1.2.0 (2026-12-04), local, not uploaded
+## 1.2.0 (2026-12-04), on dev
 The site in English and Russian: /en and /ru, a language switcher, all content translated, language tabs in the admin, teaching language for courses.

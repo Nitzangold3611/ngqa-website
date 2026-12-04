@@ -3,28 +3,30 @@
 > **Working rule (from 2026-12-03, 19:13):** changes are saved locally only (commits on `dev`, not pushed). Nothing goes to GitHub or Netlify until Nitzan says "upload". Every push triggers a deploy.
 
 ## ⏳ Waiting to upload (local only, not on GitHub or Netlify)
-
-### v1.2.0: English and Russian
-- [ ] The whole site in 3 languages: Hebrew (`/`), English (`/en`), Russian (`/ru`), with a language switcher in the menu. English and Russian are left-to-right, with fonts that support Cyrillic
-- [ ] All content translated: courses (descriptions, objectives, topics, FAQ), 6 articles, services, portfolio, testimonials (with a "Translated from Hebrew" note), FAQ, about, privacy, accessibility statement and all site text
-- [ ] Admin: Hebrew / English / Russian tabs on every item and in settings; an empty translation field shows the Hebrew; a green dot or "EN/RU" label shows what's translated
-- [ ] Batches: days and locations translate automatically (for example "ראשון ורביעי" becomes "Sunday and Wednesday"), so new batches need no translation
-- [ ] Courses: "Language of instruction" field (Hebrew / English / Russian); on the English or Russian page of a course taught only in Hebrew, a note says so
-- [ ] Forms in English and Russian: error and confirmation messages in the page's language; the inquiry shows in the admin with an EN/RU label
-- [ ] SEO: hreflang between the languages, a sitemap with all 3 languages, old links redirect while keeping the language
-- [ ] 79 automated tests (every page in all 3 languages, no Hebrew on translated pages, identical dictionaries) + accessibility scan: 0 violations
-- [ ] Note: the course images contain Hebrew text inside the image. For English and Russian, images without text or in the matching language would be better
-
-### v1.1.2: accessibility
-- [ ] New accessibility statement page at `/accessibility`, with a link in the footer of every page: the adjustments made, how to use the site, tests performed, parts not fully accessible and alternatives, and accessibility coordinator details (Nitzan, phone, email)
-- [ ] The statement and coordinator details are editable in the admin: Settings → Accessibility
-- [ ] Accessibility fixes after an axe scan (WCAG 2.0/2.1 A+AA) of all pages, desktop and mobile: contrast of gray text and WhatsApp buttons, floating WhatsApp button inside a landmark, heading order on the courses and blog pages, main landmark on the admin login page. Result: 0 violations
-
-### v1.1.1: mobile fixes
-- [ ] Footer: the logo (and the text below it) is centered on mobile
-- [ ] Home: the three buttons (Courses, Build a site, Consulting for companies) sit in one row on mobile, down to a 360px-wide screen
+_(nothing at the moment)_
 
 ## ✅ Already uploaded to `dev` (shows on ngqa-website.netlify.app)
+
+### v1.2.0: English and Russian
+- [x] The whole site in 3 languages: Hebrew (`/`), English (`/en`), Russian (`/ru`), with a language switcher in the menu. English and Russian are left-to-right, with fonts that support Cyrillic
+- [x] All content translated: courses (descriptions, objectives, topics, FAQ), 6 articles, services, portfolio, testimonials (with a "Translated from Hebrew" note), FAQ, about, privacy, accessibility statement and all site text
+- [x] Admin: Hebrew / English / Russian tabs on every item and in settings; an empty translation field shows the Hebrew; a green dot or "EN/RU" label shows what's translated
+- [x] Batches: days and locations translate automatically (for example "ראשון ורביעי" becomes "Sunday and Wednesday"), so new batches need no translation
+- [x] Courses: "Language of instruction" field (Hebrew / English / Russian); on the English or Russian page of a course taught only in Hebrew, a note says so
+- [x] Forms in English and Russian: error and confirmation messages in the page's language; the inquiry shows in the admin with an EN/RU label
+- [x] SEO: hreflang between the languages, a sitemap with all 3 languages, old links redirect while keeping the language
+- [x] 79 automated tests (every page in all 3 languages, no Hebrew on translated pages, identical dictionaries) + accessibility scan: 0 violations
+- [x] Note: the course images contain Hebrew text inside the image. For English and Russian, images without text or in the matching language would be better
+
+### v1.1.2: accessibility
+- [x] New accessibility statement page at `/accessibility`, with a link in the footer of every page: the adjustments made, how to use the site, tests performed, parts not fully accessible and alternatives, and accessibility coordinator details (Nitzan, phone, email)
+- [x] The statement and coordinator details are editable in the admin: Settings → Accessibility
+- [x] Accessibility fixes after an axe scan (WCAG 2.0/2.1 A+AA) of all pages, desktop and mobile: contrast of gray text and WhatsApp buttons, floating WhatsApp button inside a landmark, heading order on the courses and blog pages, main landmark on the admin login page. Result: 0 violations
+
+### v1.1.1: mobile fixes
+- [x] Footer: the logo (and the text below it) is centered on mobile
+- [x] Home: the three buttons (Courses, Build a site, Consulting for companies) sit in one row on mobile, down to a 360px-wide screen
+
 
 ### v1.1.0: course SEO, batch sharing, course URL
 - [x] Every course has SEO fields in the admin: title for Google, description for Google (with a character counter), image for sharing on social networks (1200×630). Empty = falls back to the course name, short description and image

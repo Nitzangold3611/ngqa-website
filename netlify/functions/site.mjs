@@ -1,6 +1,7 @@
 // Renders every public page on request, from the content stored in Netlify Blobs.
 import { getAll } from "../../lib/store.mjs";
 import * as R from "../../lib/render.mjs";
+import { localizeData, LANG_META } from "../../lib/i18n.mjs";
 
 const OLD_SLUGS = {
   "jira-implementation": "ct-mat", "manual-testing-foundations": "ct-genai", "api-testing": "ct-ste",
@@ -19,12 +20,18 @@ const html = (body, status = 200) =>
       "netlify-cache-tag": "pages",
     },
   });
-const redirect = (to) => new Response(null, { status: 301, headers: { location: to } });
 
 export async function renderPath(pathname, search = "") {
-  const path = pathname.replace(/\/+$/, "") || "/";
+  let path = pathname.replace(/\/+$/, "") || "/";
+  // Language prefix: /en/... and /ru/... (Hebrew has none).
+  let lang = "he";
+  const lm = path.match(/^\/(en|ru)(\/.*)?$/);
+  if (lm) { lang = lm[1]; path = lm[2] || "/"; }
+  const pre = LANG_META[lang].prefix;
+  const redirect = (to) => new Response(null, { status: 301, headers: { location: pre + to } });
   const q = new URLSearchParams(search);
-  const data = await getAll();
+  R.setLang(lang);
+  const data = localizeData(await getAll(), lang);
   if (path === "/") return html(R.home(data));
   if (path === "/about") return html(R.about(data));
   if (path === "/courses") return html(R.coursesPage(data));
@@ -35,6 +42,7 @@ export async function renderPath(pathname, search = "") {
   if (path === "/contact") return html(R.contactPage(data, q.get("topic") || ""));
   if (path === "/privacy") return html(R.privacyPage(data));
   if (path === "/accessibility" || path === "/negishut") return html(R.accessibilityPage(data));
+  if (path === "/sitemap.xml" && lang !== "he") return new Response(null, { status: 301, headers: { location: "/sitemap.xml" } });
   if (path === "/sitemap.xml") return new Response(R.sitemap(data), { headers: { "content-type": "application/xml; charset=utf-8" } });
   let m;
   if ((m = path.match(/^\/courses\/([^/]+)(?:\/([^/]+))?$/))) {

@@ -32,3 +32,6 @@ Mobile: footer logo centered, three hero buttons in one row.
 
 ## 1.1.2 (2026-12-04), local, not uploaded
 Accessibility statement page + accessibility fixes (axe: 0 violations).
+
+## 1.2.0 (2026-12-04), local, not uploaded
+The site in English and Russian: /en and /ru, a language switcher, all content translated, language tabs in the admin, teaching language for courses.

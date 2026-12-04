@@ -13,6 +13,9 @@ The new site for www.ngqa.net, replacing the site built by 2bnmedia. Includes ev
 | Uploaded images | Uploaded from the admin, stored in Blobs, served at `/u/...` | `netlify/functions/media.mjs` |
 | Design | `public/css/site.css`: the logo's turquoise and orange on paper white, navy `#121132` from the brand, Secular One + IBM Plex Sans Hebrew | |
 
+## Languages
+Hebrew at the site root, English under `/en`, Russian under `/ru`. Fixed text lives in `lib/i18n.mjs`; content translations are stored per item under `i18n.en` / `i18n.ru` and edited in the admin tabs. The translations of the initial content are in `lib/translations/`. Batch days and locations are translated automatically.
+
 ## Pages
 `/` · `/about` · `/courses` · `/courses/<slug>` (with a registration form) · `/courses/schedule` · `/services` · **`/web-development`** (new) · `/blog` · `/blog/<slug>` · `/contact` · `/privacy` · `/sitemap.xml`
 

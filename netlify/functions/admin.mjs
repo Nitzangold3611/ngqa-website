@@ -2,6 +2,7 @@
 import { checkPassword, sessionCookie, clearCookie, isAdmin } from "../../lib/auth.mjs";
 import { COLLECTIONS, getAll, saveCollection, saveSettings, getSettings, getCollection, listLeads, updateLead, deleteLead, store, env } from "../../lib/store.mjs";
 import { SCHEMA, SETTINGS_SCHEMA } from "../../lib/schema.mjs";
+import { TRANSLATABLE } from "../../lib/i18n.mjs";
 
 const json = (data, status = 200, headers = {}) => Response.json(data, { status, headers: { "cache-control": "no-store", ...headers } });
 const IMG_TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif", "image/svg+xml": "svg" };
@@ -41,7 +42,7 @@ export async function handleAdmin(req) {
   if (!isAdmin(req)) return json({ error: "צריך להתחבר מחדש" }, 401);
 
   if (route === "me") return json({ ok: true });
-  if (route === "schema") return json({ collections: SCHEMA, settings: SETTINGS_SCHEMA });
+  if (route === "schema") return json({ collections: SCHEMA, settings: SETTINGS_SCHEMA, translatable: TRANSLATABLE });
   if (route === "data" && method === "GET") return json(await getAll());
 
   let m;

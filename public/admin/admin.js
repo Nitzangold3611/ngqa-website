@@ -163,7 +163,7 @@ function renderList(name) {
       if (name === "posts") sub = `${it.published_at || ""} · ${it.category || ""}`;
       if (name === "faq") sub = it.page === "webdev" ? "עמוד פיתוח אתרים" : "דף הבית";
       return `<div class="row">${img ? `<img class="thumb" src="${esc(img)}" alt="">` : `<span class="thumb"></span>`}
-        <div><div class="t">${esc(itemTitle(name, it))}${hidden ? '<span class="pill off">מוסתר</span>' : ""}${name === "batches" && it.status ? `<span class="pill">${{ open: "פתוח", full: "מלא", closed: "סגור" }[it.status] || it.status}</span>` : ""}</div><div class="sub">${esc(sub)}</div></div>
+        <div><div class="t">${esc(itemTitle(name, it))}${hidden ? '<span class="pill off">מוסתר</span>' : ""}${(SCHEMA.translatable?.[name] || []).length && !["batches"].includes(name) ? LANGS.slice(1).map(([l]) => `<span class="pill ${hasTr(it, name, l) ? "" : "off"}" title="${hasTr(it, name, l) ? "יש תרגום" : "חסר תרגום"}">${l.toUpperCase()}</span>`).join("") : ""}${name === "batches" && it.status ? `<span class="pill">${{ open: "פתוח", full: "מלא", closed: "סגור" }[it.status] || it.status}</span>` : ""}</div><div class="sub">${esc(sub)}</div></div>
         <div class="acts"><a class="btn sm" href="#c/${name}/${it.id}">עריכה</a>${name === "batches" && batchUrl(it) ? `<button class="btn sm ghost" data-sharetoggle="${it.id}">שיתוף</button>` : ""}<button class="btn sm ghost" data-dup="${it.id}">שכפול</button><button class="btn sm danger" data-del="${it.id}">מחיקה</button></div></div>`;
     })
     .join("")}</div>` : `<p class="empty">אין עדיין פריטים. <a href="#c/${name}/new">להוספת ${sch.item}</a></p>`}`;
@@ -212,7 +212,7 @@ function fieldHTML(f, val, path) {
   const name = `data-path="${esc(path)}"`;
   switch (f.type) {
     case "bool": return `<label class="f bool"><input type="checkbox" ${name} data-type="bool" ${v ? "checked" : ""}><span>${esc(f.label)}</span></label>`;
-    case "textarea": return `<label class="f"><span>${esc(f.label)}</span><textarea ${name} rows="${f.rows || 4}"${f.max ? ` data-max="${f.max}"` : ""}>${esc(v)}</textarea>${f.max ? `<small class="hint count"></small>` : ""}</label>`;
+    case "textarea": return `<label class="f"><span>${esc(f.label)}</span><textarea ${name} rows="${f.rows || 4}"${f.ph ? ` placeholder="${esc(f.ph)}"` : ""}${f.max ? ` data-max="${f.max}"` : ""}>${esc(v)}</textarea>${f.max ? `<small class="hint count"></small>` : ""}</label>`;
     case "number": return `<label class="f"><span>${esc(f.label)}</span><input type="number" ${name} data-type="number" value="${esc(v)}"></label>`;
     case "date": return `<label class="f"><span>${esc(f.label)}</span><input type="date" ${name} value="${esc(v)}"></label>`;
     case "select": return `<label class="f"><span>${esc(f.label)}</span><select ${name}>${f.options.map((o) => `<option value="${esc(o)}"${o === v ? " selected" : ""}>${esc(f.optionLabels?.[o] || o)}</option>`).join("")}</select></label>`;
@@ -226,7 +226,7 @@ function fieldHTML(f, val, path) {
       const arr = Array.isArray(v) ? v : [];
       return `<div class="f"><span>${esc(f.label)}</span><div class="obj-list" data-objlist="${esc(path)}">${arr.map((o, i) => objRow(f, o, `${path}.${i}`, i)).join("")}</div><button type="button" class="btn sm ghost" data-addrow="${esc(path)}" style="justify-self:start">+ הוספה</button></div>`;
     }
-    default: return `<label class="f"><span>${esc(f.label)}${f.required ? " *" : ""}</span><input type="text" ${name} value="${esc(v)}"${f.key === "slug" || f.key === "url" || f.key?.endsWith("_url") ? ' dir="ltr"' : ""}${f.max ? ` data-max="${f.max}"` : ""}${f.prefix ? ` data-prefix="${esc(f.prefix)}"` : ""}>${f.prefix ? `<small class="hint" dir="ltr">${esc(location.origin + f.prefix + (v || ""))}</small>` : ""}${f.max ? `<small class="hint count"></small>` : ""}</label>`;
+    default: return `<label class="f"><span>${esc(f.label)}${f.required ? " *" : ""}</span><input type="text" ${name} value="${esc(v)}"${f.ph ? ` placeholder="${esc(f.ph)}"` : ""}${f.key === "slug" || f.key === "url" || f.key?.endsWith("_url") ? ' dir="ltr"' : ""}${f.max ? ` data-max="${f.max}"` : ""}${f.prefix ? ` data-prefix="${esc(f.prefix)}"` : ""}>${f.prefix ? `<small class="hint" dir="ltr">${esc(location.origin + f.prefix + (v || ""))}</small>` : ""}${f.max ? `<small class="hint count"></small>` : ""}</label>`;
   }
 }
 function objRow(f, o, path, i) {
@@ -234,12 +234,13 @@ function objRow(f, o, path, i) {
 }
 
 // Read the form back into an object using data-path attributes.
-function collect(root, fields) {
+function collect(root, fields, prefix = "") {
   const out = {};
   for (const f of fields) {
     if (f.group) continue;
     if (f.type === "objlist") {
-      const list = root.querySelector(`[data-objlist="${CSS.escape(f.key)}"]`);
+      const list = root.querySelector(`[data-objlist="${CSS.escape(prefix + f.key)}"]`);
+      if (!list) continue;
       out[f.key] = [...list.children].map((row) => {
         const o = {};
         for (const sf of f.fields) {
@@ -250,10 +251,55 @@ function collect(root, fields) {
       });
       continue;
     }
-    const el = root.querySelector(`[data-path="${CSS.escape(f.key)}"]`);
+    const el = root.querySelector(`[data-path="${CSS.escape(prefix + f.key)}"]`);
     if (el) out[f.key] = readEl(el);
   }
   return out;
+}
+
+// ---------- languages ----------
+const LANGS = [["he", "עברית"], ["en", "English"], ["ru", "Русский"]];
+function trFields(fields, col) {
+  const keys = SCHEMA.translatable?.[col] || [];
+  return fields.filter((f) => !f.group && keys.includes(f.key));
+}
+function hasTr(it, col, lang) {
+  const keys = SCHEMA.translatable?.[col] || [];
+  const tr = it.i18n?.[lang];
+  return !!tr && keys.some((k) => it[k] && tr[k] && (!Array.isArray(tr[k]) || tr[k].length));
+}
+// Hebrew panel = all fields; English/Russian panels = translatable fields only, stored under i18n.<lang>.
+function langPanels(fields, it, col) {
+  const tf = trFields(fields, col);
+  if (!tf.length) return fields.map((f) => (f.group ? `<h2>${esc(f.group)}</h2>` : fieldHTML(f, it[f.key], f.key))).join("");
+  const hint = (f) => (["text", "textarea", undefined].includes(f.type) && typeof it[f.key] === "string" ? it[f.key].slice(0, 140) : "");
+  return `<div class="lang-tabs" role="tablist" aria-label="שפה">${LANGS.map(([l, n], i) => `<button type="button" role="tab" data-lang="${l}" aria-selected="${i === 0}">${n}${l !== "he" ? `<span class="dot ${hasTr(it, col, l) ? "ok" : ""}" aria-hidden="true"></span>` : ""}</button>`).join("")}</div>
+  <div class="lang-panel" data-panel="he">${fields.map((f) => (f.group ? `<h2>${esc(f.group)}</h2>` : fieldHTML(f, it[f.key], f.key))).join("")}</div>
+  ${LANGS.slice(1).map(([l, n]) => `<div class="lang-panel" data-panel="${l}" dir="ltr" lang="${l}" hidden>
+    <p class="tr-hint" dir="rtl">התרגום ל${l === "en" ? "אנגלית" : "רוסית"}. שדה שנשאר ריק יוצג באתר בעברית. מחירים, תאריכים, תמונות וכתובות משותפים לכל השפות ונערכים בלשונית עברית.</p>
+    ${tf.map((f) => fieldHTML({ ...f, label: `${f.label} · ${n}`, required: false, max: f.max, ph: hint(f) }, it.i18n?.[l]?.[f.key], `i18n.${l}.${f.key}`)).join("")}
+  </div>`).join("")}`;
+}
+function wireLangTabs(root) {
+  root.addEventListener("click", (e) => {
+    const b = e.target.closest(".lang-tabs [data-lang]");
+    if (!b) return;
+    root.querySelectorAll(".lang-tabs [data-lang]").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+    root.querySelectorAll(".lang-panel").forEach((p) => (p.hidden = p.dataset.panel !== b.dataset.lang));
+  });
+}
+function collectAll(root, fields, it, col) {
+  const he = root.querySelector('.lang-panel[data-panel="he"]') || root;
+  const next = { ...it, ...collect(he, fields) };
+  const tf = trFields(fields, col);
+  if (tf.length) {
+    next.i18n = { ...(it.i18n || {}) };
+    for (const [l] of LANGS.slice(1)) {
+      const panel = root.querySelector(`.lang-panel[data-panel="${l}"]`);
+      if (panel) next.i18n[l] = { ...(it.i18n?.[l] || {}), ...collect(panel, tf, `i18n.${l}.`) };
+    }
+  }
+  return next;
 }
 function readEl(el) {
   if (!el) return "";
@@ -313,9 +359,10 @@ function wireForm(root, fields) {
     }
     const add = t.closest("[data-addrow]");
     if (add) {
-      const f = fields.find((x) => x.key === add.dataset.addrow);
-      const list = root.querySelector(`[data-objlist="${CSS.escape(f.key)}"]`);
-      list.insertAdjacentHTML("beforeend", objRow(f, {}, `${f.key}.${list.children.length}`, list.children.length));
+      const key = add.dataset.addrow;
+      const f = fields.find((x) => x.key === key.replace(/^i18n\.(en|ru)\./, ""));
+      const list = root.querySelector(`[data-objlist="${CSS.escape(key)}"]`);
+      list.insertAdjacentHTML("beforeend", objRow(f, {}, `${key}.${list.children.length}`, list.children.length));
       dirty = true;
     }
     if ("rm" in t.dataset) { t.closest(".obj").remove(); dirty = true; }
@@ -333,10 +380,11 @@ function renderEdit(name, id) {
   if (isNew && "order" in (sch.fields.reduce((a, f) => ((a[f.key] = 1), a), {}))) it.order = DATA[name].length + 1;
   const viewUrl = name === "courses" && !isNew ? `/courses/${it.slug}` : name === "posts" && !isNew ? `/blog/${it.slug}` : "";
   view.innerHTML = `<div class="bar"><h1>${isNew ? `${sch.item} חדש` : esc(itemTitle(name, it))}</h1><div class="actions">${viewUrl ? `<a class="btn ghost" href="${viewUrl}" target="_blank">צפייה באתר</a>` : ""}<a class="btn ghost" href="#c/${name}">חזרה לרשימה</a></div></div>
-  <form class="form" id="edit">${name === "batches" && !isNew ? batchShareHTML(it) : ""}${sch.fields.map((f) => (f.group ? `<h2>${esc(f.group)}</h2>` : fieldHTML(f, it[f.key], f.key))).join("")}
+  <form class="form" id="edit">${name === "batches" && !isNew ? batchShareHTML(it) : ""}${langPanels(sch.fields, it, name)}
   <div class="sticky-save"><button class="btn orange" type="submit">שמירה</button><a class="btn ghost" href="#c/${name}">ביטול</a></div></form>`;
   const form = $("#edit");
   wireForm(form, sch.fields);
+  wireLangTabs(form);
   if (name === "posts" || name === "courses") {
     const title = form.querySelector('[data-path="title"]'), slug = form.querySelector('[data-path="slug"]');
     if (isNew) title.addEventListener("input", () => { if (!slug.dataset.touched) slug.value = slugify(title.value); });
@@ -346,7 +394,7 @@ function renderEdit(name, id) {
     e.preventDefault();
     const btn = form.querySelector("[type=submit]");
     btn.disabled = true;
-    const next = { ...it, ...collect(form, sch.fields) };
+    const next = collectAll(form, sch.fields, it, name);
     const items = isNew ? [...DATA[name], next] : DATA[name].map((x) => (x.id === it.id ? next : x));
     const ok = await saveCol(name, items);
     btn.disabled = false;
@@ -363,13 +411,14 @@ function renderSettings() {
   const fields = SCHEMA.settings;
   const s = DATA.settings;
   view.innerHTML = `<div class="bar"><h1>הגדרות ותוכן עמודים</h1></div>
-  <form class="form" id="edit">${fields.map((f) => (f.group ? `<h2>${esc(f.group)}</h2>` : fieldHTML(f, s[f.key], f.key))).join("")}
+  <form class="form" id="edit">${langPanels(fields, s, "settings")}
   <div class="sticky-save"><button class="btn orange" type="submit">שמירה</button></div></form>`;
   const form = $("#edit");
   wireForm(form, fields);
+  wireLangTabs(form);
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const settings = { ...s, ...collect(form, fields) };
+    const settings = collectAll(form, fields, s, "settings");
     try {
       await api("settings", { method: "PUT", body: JSON.stringify({ settings }) });
       DATA.settings = settings;
@@ -435,7 +484,7 @@ function leadHTML(l) {
   const when = new Date(l.created_at).toLocaleString("he-IL", { dateStyle: "short", timeStyle: "short" });
   const rows = Object.entries(f).filter(([k, v]) => v && !["consent", "batch_id", "course_id", "website"].includes(k));
   const wa = f.phone ? "https://wa.me/" + f.phone.replace(/\D/g, "").replace(/^0/, "972") : "";
-  return `<details class="lead" data-id="${esc(l.id)}"><summary><div><span class="who">${esc(f.name || f.email || "ללא שם")}</span> <span class="pill ${l.status}">${STATUS[l.status] || l.status}</span><div class="meta">${esc(l.type_label)}${f.course ? " · " + esc(f.course) : ""}${f.topic ? " · " + esc(f.topic) : ""}</div></div><div class="meta">${when}</div></summary>
+  return `<details class="lead" data-id="${esc(l.id)}"><summary><div><span class="who">${esc(f.name || f.email || "ללא שם")}</span> <span class="pill ${l.status}">${STATUS[l.status] || l.status}</span><div class="meta">${l.lang && l.lang !== "he" ? `<span class="pill">${esc(l.lang.toUpperCase())}</span> ` : ""}${esc(l.type_label)}${f.course ? " · " + esc(f.course) : ""}${f.topic ? " · " + esc(f.topic) : ""}</div></div><div class="meta">${when}</div></summary>
   <div class="lead-body"><dl>${rows.map(([k, v]) => `<dt>${esc(LEAD_LABELS[k] || k)}</dt><dd>${k === "email" ? `<a href="mailto:${esc(v)}">${esc(v)}</a>` : k === "phone" ? `<a href="tel:${esc(v)}">${esc(v)}</a>` : esc(v)}</dd>`).join("")}<dt>עמוד</dt><dd>${esc(l.page)}</dd></dl>
   <label class="f"><span>הערה פנימית</span><textarea rows="2">${esc(l.note || "")}</textarea></label>
   <div class="acts" style="display:flex;gap:6px;flex-wrap:wrap">

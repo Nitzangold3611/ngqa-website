@@ -15,17 +15,35 @@ const seed = (await import("../lib/seed.mjs")).default;
 const pages = ["/", "/about", "/courses", "/courses/schedule", "/services", "/web-development", "/blog", "/contact", "/privacy", "/accessibility",
   ...seed.courses.map((c) => "/courses/" + c.slug), ...seed.posts.map((p) => "/blog/" + p.slug)];
 
-for (const p of pages) {
+const all = pages.flatMap((p) => [p, "/en" + (p === "/" ? "" : p), "/ru" + (p === "/" ? "" : p)]);
+for (const p of all) {
   test(`page ${p} renders`, async () => {
     const res = await renderPath(p);
     assert.equal(res.status, 200);
     const html = await res.text();
-    assert.match(html, /<html lang="he" dir="rtl">/);
+    const lang = p.startsWith("/en") ? "en" : p.startsWith("/ru") ? "ru" : "he";
+    assert.match(html, new RegExp(`<html lang="${lang}" dir="${lang === "he" ? "rtl" : "ltr"}">`));
     const text = html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ");
-    assert.ok(!/\bundefined\b|\bnull\b|NaN/.test(text), "no undefined/null leaks in visible text");
+    assert.ok(!/\bundefined\b|\bnull\b|NaN|\[object/.test(text), "no undefined/null leaks in visible text");
+    if (lang !== "he") {
+      const body = html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<head>[\s\S]*?<\/head>/, "").replace(/<[^>]+>/g, "\n");
+      const heb = body.split("\n").map((x) => x.trim()).filter((x) => /[\u0590-\u05FF]/.test(x) && x !== "עב");
+      assert.deepEqual(heb, [], "no Hebrew text on translated pages");
+    }
   });
 }
 test("unknown page is 404", async () => assert.equal((await renderPath("/no-such-page")).status, 404));
+test("old course slug redirects keep the language", async () => {
+  const res = await renderPath("/en/courses/istqb-foundation");
+  assert.equal(res.headers.get("location"), "/en/courses/ctfl");
+});
+test("dictionaries have the same keys in every language", async () => {
+  const { STR } = await import("../lib/i18n.mjs");
+  const keys = (o, pre = "") => Object.entries(o).flatMap(([k, v]) => (v && typeof v === "object" && !Array.isArray(v) ? keys(v, pre + k + ".") : [pre + k]));
+  const he = keys(STR.he).sort();
+  assert.deepEqual(keys(STR.en).sort(), he);
+  assert.deepEqual(keys(STR.ru).sort(), he);
+});
 test("old course slug redirects", async () => {
   const res = await renderPath("/courses/istqb-foundation");
   assert.equal(res.status, 301);

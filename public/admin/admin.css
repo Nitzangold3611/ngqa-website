@@ -107,3 +107,11 @@ a { color: var(--teal-d); }
 .share-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .share-row input { flex: 1; min-width: 240px; font: 14px ui-monospace, Menlo, monospace; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
 .share-wrap { padding: 0 16px 14px; border-top: 0; }
+.lang-tabs { display: flex; gap: 4px; border-bottom: 2px solid var(--line); margin-bottom: 4px; position: sticky; top: 0; background: #fff; z-index: 5; padding-top: 4px; }
+.lang-tabs button { font: 600 14px "IBM Plex Sans Hebrew", sans-serif; padding: 8px 18px; border: 0; background: none; border-bottom: 3px solid transparent; margin-bottom: -2px; cursor: pointer; color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; }
+.lang-tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--teal); }
+.lang-tabs .dot { width: 8px; height: 8px; border-radius: 50%; background: #e0c9b5; }
+.lang-tabs .dot.ok { background: var(--green); }
+.lang-panel { display: grid; gap: 16px; }
+.lang-panel[dir="ltr"] .f > span { text-align: left; }
+.tr-hint { background: var(--mist); border-radius: 10px; padding: 10px 14px; margin: 0; color: var(--ink-2); font-size: 14px; }

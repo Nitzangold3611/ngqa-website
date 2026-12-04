@@ -36,5 +36,5 @@ Accessibility statement page + accessibility fixes (axe: 0 violations).
 ## 1.2.0 (2026-12-04), on dev
 The site in English and Russian: /en and /ru, a language switcher, all content translated, language tabs in the admin, teaching language for courses.
 
-## 1.2.1 (2026-12-04), local, not uploaded
+## 1.2.1 (2026-12-04), on dev
 Removed the test-run panel from the opening screen; optional image beside the opening, from the admin.

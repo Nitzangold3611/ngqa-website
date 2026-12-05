@@ -92,4 +92,6 @@ _(nothing at the moment)_
 ## 🌐 דומיין
 - 05/12: הדומיין חובר — www.ngqa.net מגיש את האתר החדש מ-Netlify (https תקין), ngqa.net מפנה ל-www, כתובות ישנות מפנות 301.
 - ⚠️ מעכשיו כל העלאה של dev עולה ישר ל-ngqa.net.
-- נשאר: RESEND_API_KEY ב-Netlify (התראות מייל), החלטה על en.ngqa.net (שארית Wix).
+- 05/12: RESEND_API_KEY הוגדר — התראות מייל על פניות עובדות (נבדק, הגיע ל-nitzan@ngqa.info).
+- מומלץ: לאמת את ngqa.net ב-Resend ולהגדיר NOTIFY_FROM (פחות ספאם).
+- נשאר: החלטה על en.ngqa.net (שארית Wix).

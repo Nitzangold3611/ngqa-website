@@ -76,6 +76,11 @@ function route() {
 }
 
 // ---------- dashboard ----------
+function belowMin() {
+  const now = new Date(), soon = new Date(Date.now() + 14 * 864e5);
+  const iso = (d) => d.toISOString().slice(0, 10);
+  return DATA.batches.filter((b) => b.min_participants && b.status !== "closed" && b.start_date >= iso(now) && b.start_date <= iso(soon) && Number(b.registered_count || 0) < Number(b.min_participants));
+}
 function renderDashboard() {
   const today = new Date().toISOString().slice(0, 10);
   const upcoming = DATA.batches.filter((b) => b.start_date >= today && b.status !== "closed").length;
@@ -92,6 +97,7 @@ function renderDashboard() {
   <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap">
     <a class="btn" href="#c/batches/new">מחזור חדש</a><a class="btn" href="#c/posts/new">מאמר חדש</a><a class="btn" href="#c/courses/new">קורס חדש</a><a class="btn" href="#c/projects/new">פרויקט חדש</a>
   </div>
+  ${belowMin().length ? `<div class="warn"><strong>מחזורים שמתחילים בשבועיים הקרובים ועדיין לא הגיעו למינימום:</strong><ul>${belowMin().map((b) => `<li><a href="#c/batches/${b.id}">${esc(itemTitle("batches", b))}</a>: נרשמו ${b.registered_count || 0} מתוך מינימום ${b.min_participants}</li>`).join("")}</ul></div>` : ""}
   ${upcoming === 0 ? `<p class="empty" style="margin-top:24px">אין מחזורים עתידיים פתוחים, ולכן לוח המחזורים באתר מציג הודעה שאין מחזורים. <a href="#c/batches/new">להוספת מחזור</a></p>` : ""}`;
 }
 
@@ -158,7 +164,7 @@ function renderList(name) {
       const img = it.image_url || it.logo_url;
       const hidden = it.is_visible === false || it.is_published === false;
       let sub = "";
-      if (name === "batches") sub = `${it.days || ""} ${it.time || ""} · ${it.location || ""} · נרשמו ${it.registered_count || 0}/${it.total_seats || 0}${it.start_date < today ? " · עבר" : ""}`;
+      if (name === "batches") sub = `${it.days || ""} ${it.time || ""} · ${it.location || ""} · נרשמו ${it.registered_count || 0}/${it.total_seats || 0}${it.min_participants ? ` · מינימום ${it.min_participants}${Number(it.registered_count || 0) >= Number(it.min_participants) ? " ✓ יוצא לפועל" : ` · חסרים ${Number(it.min_participants) - Number(it.registered_count || 0)}`}` : ""}${it.start_date < today ? " · עבר" : ""}`;
       if (name === "courses") sub = `/courses/${it.slug}`;
       if (name === "posts") sub = `${it.published_at || ""} · ${it.category || ""}`;
       if (name === "faq") sub = it.page === "webdev" ? "עמוד פיתוח אתרים" : "דף הבית";

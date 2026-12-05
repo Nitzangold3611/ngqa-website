@@ -38,3 +38,6 @@ The site in English and Russian: /en and /ru, a language switcher, all content t
 
 ## 1.2.1 (2026-12-04), on dev
 Removed the test-run panel from the opening screen; optional image beside the opening, from the admin.
+
+## 1.2.2 (2026-12-05), local, not uploaded
+Minimum registrants to open a batch: site badges and admin alert.

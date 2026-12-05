@@ -81,6 +81,8 @@ _(nothing at the moment)_
 - [x] Dashboard: the 5 boxes sit in one row and wrap only on narrow screens
 
 ## Waiting on Nitzan
+- [ ] **Required before launch:** turn on email alerts for inquiries. Today the old site's form sends inquiries to nitzan@ngqa.info, and it will stop working when ngqa.net moves to the new site. Steps: create an API key in Resend (Sending access) → in Netlify add `RESEND_API_KEY` (secret, Functions scope) and, with a verified domain, also `NOTIFY_FROM` → Trigger deploy → test inquiry from the site
+- [ ] **On launch day:** change only the website records of ngqa.net (root domain and www) and don't touch the email records (MX). If DNS management moves to Netlify, copy the MX records too
 - [x] GitHub repo created: Nitzangold3611/ngqa-website (`dev` branch pushed)
 - [x] Netlify project ngqa-website linked to the repo (test address: https://ngqa-website.netlify.app; deploys from `dev` until launch)
 - [x] Admin password set in Netlify

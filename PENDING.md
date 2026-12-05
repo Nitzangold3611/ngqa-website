@@ -88,3 +88,8 @@ _(nothing at the moment)_
 - [x] Admin password set in Netlify
 - [ ] Check the content: there are no future batches (all the old site's batches have passed), and some course descriptions repeat the title
 - [ ] Final step: point the ngqa.net domain to Netlify (DNS), after approval
+
+## 🌐 דומיין
+- 05/12: הדומיין חובר — www.ngqa.net מגיש את האתר החדש מ-Netlify (https תקין), ngqa.net מפנה ל-www, כתובות ישנות מפנות 301.
+- ⚠️ מעכשיו כל העלאה של dev עולה ישר ל-ngqa.net.
+- נשאר: RESEND_API_KEY ב-Netlify (התראות מייל), החלטה על en.ngqa.net (שארית Wix).

@@ -94,4 +94,5 @@ _(nothing at the moment)_
 - ⚠️ מעכשיו כל העלאה של dev עולה ישר ל-ngqa.net.
 - 05/12: RESEND_API_KEY הוגדר — התראות מייל על פניות עובדות (נבדק, הגיע ל-nitzan@ngqa.info).
 - 05/12: ngqa.net אומת ב-Resend, NOTIFY_FROM=NGQA <site@ngqa.net> — נבדק, מגיע תקין.
-- נשאר: החלטה על en.ngqa.net (שארית Wix).
+- en.ngqa.net → www.ngqa.net/en (כלל ב-_redirects). נדרש מניצן: alias ב-Netlify + CNAME ב-Wix ל-ngqa-website.netlify.app.
+- ענף main נוצר (= dev). נדרש מניצן: Netlify → Build & deploy → Branches → Production branch = main. מאז: "תעלה" = מיזוג dev→main ודחיפה.

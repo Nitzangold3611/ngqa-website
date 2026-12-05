@@ -1,3 +1,5 @@
+https://en.ngqa.net/*  https://www.ngqa.net/en/:splat  301!
+http://en.ngqa.net/*  https://www.ngqa.net/en/:splat  301!
 /courses/jira-implementation  /courses/ct-mat  301
 /courses/manual-testing-foundations  /courses/ct-genai  301
 /courses/api-testing  /courses/ct-ste  301

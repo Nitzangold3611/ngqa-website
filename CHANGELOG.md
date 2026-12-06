@@ -41,3 +41,6 @@ Removed the test-run panel from the opening screen; optional image beside the op
 
 ## 1.2.2 (2026-12-05), local, not uploaded
 Minimum registrants to open a batch: site badges and admin alert.
+
+## 1.3.0 (2026-12-06), local only (not uploaded)
+Central console in the admin: "Clients and features". A list of client sites built on the restaurant system (Parco template). Pick a client to switch its features on and off, on the live site or the test site. Every client site keeps its own flags; the admin reads and saves them through the client's API with that client's secret key (`CONSOLE_TOKEN`), which never reaches the browser.

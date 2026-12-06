@@ -3,7 +3,16 @@
 > **Working rule (from 2026-12-03, 19:13):** changes are saved locally only (commits on `dev`, not pushed). Nothing goes to GitHub or Netlify until Nitzan says "upload". Every push triggers a deploy.
 
 ## ⏳ Waiting to upload (local only, not on GitHub or Netlify)
-_(nothing at the moment)_
+
+### v1.3.0: central console – clients and features
+- [x] New admin screen **"Clients and features"** (at the bottom of the menu): the list of client sites on the restaurant system (Parco template), with their live and test site addresses
+- [x] **Pick a client** to see all its features with switches, grouped (content, ordering, customers, in the business, extras). For each feature it shows whether it is on the site now, which features it depends on ("closed because the club is closed"), and features locked in the client's Netlify (🔒). Save, undo, and "default from the client's code"
+- [x] **Live site / test site:** switching between them; on the live site a confirmation appears before saving. The client's site updates within about half a minute
+- [x] **Security:** only after the admin login. Every client gets its own secret key, shown once when the client is added (also "create a new key" in editing). The key is stored on the server only and never sent to the browser. Requests from another site are blocked
+- [x] **Adding a client:** "+ New client" → name and addresses → copy the key to the client's Netlify: variable `CONSOLE_TOKEN` (all contexts) → Trigger deploy. Clear error messages: wrong key, a site without the features system, no connection
+- [x] Tests: `tests/console.test.mjs` (8). All 87 tests pass
+- **Requires on the client side:** Parco version 0.22.0 or later (the features system), which is still waiting to upload in the Parco repo
+
 
 ## ✅ Already uploaded to `dev` (shows on ngqa-website.netlify.app)
 

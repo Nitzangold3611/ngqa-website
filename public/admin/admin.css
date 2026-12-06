@@ -117,3 +117,7 @@ a { color: var(--teal-d); }
 .tr-hint { background: var(--mist); border-radius: 10px; padding: 10px 14px; margin: 0; color: var(--ink-2); font-size: 14px; }
 .warn { background: #fff4e5; border: 1px solid #f3c58a; border-radius: 12px; padding: 12px 16px; margin-top: 20px; }
 .warn ul { margin: 6px 0 0; padding-inline-start: 20px; }
+/* central console (clients & feature flags) */
+.pill { white-space: nowrap; }
+.sticky-save { flex-wrap: wrap; }
+.sticky-save .btn { white-space: nowrap; }

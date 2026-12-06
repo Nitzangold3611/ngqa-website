@@ -3,6 +3,7 @@ import { checkPassword, sessionCookie, clearCookie, isAdmin } from "../../lib/au
 import { COLLECTIONS, getAll, saveCollection, saveSettings, getSettings, getCollection, listLeads, updateLead, deleteLead, store, env } from "../../lib/store.mjs";
 import { SCHEMA, SETTINGS_SCHEMA } from "../../lib/schema.mjs";
 import { TRANSLATABLE } from "../../lib/i18n.mjs";
+import { listClients, addClient, updateClient, deleteClient, clientFeatures } from "../../lib/console.mjs";
 
 const json = (data, status = 200, headers = {}) => Response.json(data, { status, headers: { "cache-control": "no-store", ...headers } });
 const IMG_TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif", "image/svg+xml": "svg" };
@@ -93,6 +94,33 @@ export async function handleAdmin(req) {
     await s.set(key, await file.arrayBuffer(), { metadata: { type: file.type, name: String(file.name || "").slice(0, 100) } });
     return json({ url: "/u/" + key });
   }
+  // ---- central console: client sites and their feature flags ----
+  const sameOrigin = !req.headers.get("origin") || req.headers.get("origin") === url.origin;
+  if (route.startsWith("console/") && method !== "GET" && !sameOrigin) return json({ error: "בקשה נחסמה" }, 403);
+  if (route === "console/clients" && method === "GET") return json({ clients: await listClients() });
+  if (route === "console/clients" && method === "POST") {
+    const r = await addClient(await req.json().catch(() => ({})));
+    return r.error ? json({ error: r.error }, 400) : json(r);
+  }
+  if ((m = route.match(/^console\/clients\/([a-f0-9]{12})$/))) {
+    if (method === "PATCH") {
+      const r = await updateClient(m[1], await req.json().catch(() => ({})));
+      return r.error ? json({ error: r.error }, r.status || 400) : json(r);
+    }
+    if (method === "DELETE") return json(await deleteClient(m[1]));
+  }
+  if ((m = route.match(/^console\/clients\/([a-f0-9]{12})\/features$/)) && (method === "GET" || method === "PUT")) {
+    const where = url.searchParams.get("site") === "test" ? "test" : "live";
+    let body = null;
+    if (method === "PUT") {
+      const b = await req.json().catch(() => null);
+      if (!b || typeof b.features !== "object") return json({ error: "בקשה לא תקינה" }, 400);
+      body = { features: b.features };
+    }
+    const r = await clientFeatures(m[1], where, method, body);
+    return json(r.data, r.status);
+  }
+
   if (route === "leads" && method === "GET") return json({ leads: await listLeads() });
   if ((m = route.match(/^leads\/([\w-]+)$/))) {
     if (method === "PATCH") {

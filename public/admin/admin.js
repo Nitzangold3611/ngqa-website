@@ -2,6 +2,7 @@
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+import { renderClients, renderClientFeatures } from "./console.js?v=1.3.0";
 const view = $("#view");
 let SCHEMA, DATA, LEADS = [];
 let dirty = false;
@@ -49,7 +50,7 @@ function renderNav() {
   const newCount = LEADS.filter((l) => l.status === "new").length;
   const links = [["#dashboard", "ראשי"], ["#leads", "פניות והרשמות", newCount], "sep"];
   for (const [k, v] of Object.entries(SCHEMA.collections)) links.push(["#c/" + k, v.label]);
-  links.push("sep", ["#settings", "הגדרות ותוכן עמודים"]);
+  links.push("sep", ["#settings", "הגדרות ותוכן עמודים"], "sep", ["#clients", "לקוחות ופיצ׳רים"]);
   $("#side-nav").innerHTML = links.map((l) => (l === "sep" ? '<div class="sep"></div>' : `<a href="${l[0]}">${l[1]}${l[2] ? `<span class="badge">${l[2]}</span>` : ""}</a>`)).join("");
   markNav();
 }
@@ -71,6 +72,7 @@ function route() {
   window.scrollTo(0, 0);
   if (h[0] === "leads") return renderLeads();
   if (h[0] === "settings") return renderSettings();
+  if (h[0] === "clients") return h[1] ? renderClientFeatures(view, h[1], { api, toast }, (d) => (dirty = d)) : renderClients(view, { api, toast });
   if (h[0] === "c" && SCHEMA.collections[h[1]]) return h[2] ? renderEdit(h[1], h[2]) : renderList(h[1]);
   renderDashboard();
 }

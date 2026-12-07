@@ -4,7 +4,11 @@
 
 ## ⏳ Waiting to upload (local only, not on GitHub or Netlify)
 
-### v1.3.0: central console – clients and features
+_(nothing at the moment)_
+
+## ✅ Already uploaded to `dev` (shows on ngqa-website.netlify.app)
+
+### v1.3.0: central console – clients and features (uploaded 07/12, live on www.ngqa.net)
 - [x] New admin screen **"Clients and features"** (at the bottom of the menu): the list of client sites on the restaurant system (Parco template), with their live and test site addresses
 - [x] **Pick a client** to see all its features with switches, grouped (content, ordering, customers, in the business, extras). For each feature it shows whether it is on the site now, which features it depends on ("closed because the club is closed"), and features locked in the client's Netlify (🔒). Save, undo, and "default from the client's code"
 - [x] **Live site / test site:** switching between them; on the live site a confirmation appears before saving. The client's site updates within about half a minute
@@ -14,7 +18,6 @@
 - **Requires on the client side:** Parco version 0.22.0 or later (the features system), which is still waiting to upload in the Parco repo
 
 
-## ✅ Already uploaded to `dev` (shows on ngqa-website.netlify.app)
 
 ### v1.2.1: opening screen
 - [x] Removed the "test run" panel (ngqa.test.ts) from the home page's opening screen in all 3 languages, and the similar panel from the 404 page

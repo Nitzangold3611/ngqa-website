@@ -48,5 +48,5 @@ Central console in the admin: "Clients and features". A list of client sites bui
 ## 1.4.0 (2026-12-08)
 Testimonials: 3 on the home page with a small photo and a link to a full testimonials page; a public link for submitting a testimonial, approval and ordering in the admin, and an email for every new testimonial.
 
-## 1.4.1 (2026-12-08), local only (not uploaded)
+## 1.4.1 (2026-12-08)
 Email alerts (inquiries and testimonials) say they came from the NGQA site: [אתר NGQA] in the subject and a source banner with the page.

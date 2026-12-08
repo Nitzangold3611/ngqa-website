@@ -4,13 +4,15 @@
 
 ## ⏳ Waiting to upload (local only, not yet on www.ngqa.net)
 
-### v1.4.1: email alerts say they came from the NGQA site
+_(nothing at the moment)_
+
+## ✅ Already uploaded to `dev` (shows on ngqa-website.netlify.app)
+
+### v1.4.1: email alerts say they came from the NGQA site (uploaded 08/12, live on www.ngqa.net)
 - [x] Inquiry alerts: the subject starts with **[אתר NGQA]** (for example "[אתר NGQA] פנייה חדשה: דנה", "[אתר NGQA] הרשמה לקורס חדשה (EN): ..."), with a "מקור הפנייה: אתר NGQA – www.ngqa.net" banner at the top of the email, including the page the inquiry was sent from
 - [x] Testimonial alerts: the same tag in the subject and a banner
 - [x] Why: inquiries from the Tafriton site arrive from the same sender (site@ngqa.net), so you can tell them apart and filter by label in Gmail
 - [x] Test added; all 98 tests pass
-
-## ✅ Already uploaded to `dev` (shows on ngqa-website.netlify.app)
 
 ### v1.4.0: testimonials (uploaded 08/12, live on www.ngqa.net)
 - [x] Home page: the first 3 visible testimonials in a row, each with a small round photo (or the first letter of the name if there's no photo)

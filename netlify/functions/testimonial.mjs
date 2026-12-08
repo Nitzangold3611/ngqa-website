@@ -48,8 +48,8 @@ async function sendEmail(sub) {
     body: JSON.stringify({
       from: env("NOTIFY_FROM") || "NGQA <onboarding@resend.dev>",
       to: [to],
-      subject: `המלצה חדשה ממתינה לאישור: ${sub.name}`,
-      html: `<div dir="rtl" style="font-family:Arial"><h2>המלצה חדשה ממתינה לאישור</h2><p><strong>${e(sub.name)}</strong>${sub.role ? ` · ${e(sub.role)}` : ""}</p><p style="white-space:pre-wrap">${e(sub.text)}</p>${sub.photo_url ? "<p>צורפה תמונה.</p>" : ""}<p>לאישור ולקביעת הסדר: https://www.ngqa.net/admin/#c/testimonials</p></div>`,
+      subject: `[אתר NGQA] המלצה חדשה ממתינה לאישור: ${sub.name}`,
+      html: `<div dir="rtl" style="font-family:Arial"><div style="background:#0B5D63;color:#fff;padding:10px 14px;border-radius:8px;font-weight:bold;margin-bottom:12px">📍 מקור: אתר NGQA – www.ngqa.net</div><h2>המלצה חדשה ממתינה לאישור</h2><p><strong>${e(sub.name)}</strong>${sub.role ? ` · ${e(sub.role)}` : ""}</p><p style="white-space:pre-wrap">${e(sub.text)}</p>${sub.photo_url ? "<p>צורפה תמונה.</p>" : ""}<p>לאישור ולקביעת הסדר: https://www.ngqa.net/admin/#c/testimonials</p></div>`,
     }),
   });
   if (!res.ok) console.error("resend error", res.status, await res.text());

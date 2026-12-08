@@ -8,7 +8,7 @@ import { mkdtempSync } from "node:fs";
 process.env.NGQA_LOCAL_STORE = mkdtempSync(path.join(os.tmpdir(), "ngqa-"));
 process.env.ADMIN_PASSWORD = "secret-test";
 const { renderPath } = await import("../netlify/functions/site.mjs");
-const { handleLead } = await import("../netlify/functions/lead.mjs");
+const { handleLead, leadEmailText } = await import("../netlify/functions/lead.mjs");
 const { handleAdmin } = await import("../netlify/functions/admin.mjs");
 const { handleTestimonial } = await import("../netlify/functions/testimonial.mjs");
 const seed = (await import("../lib/seed.mjs")).default;
@@ -137,4 +137,13 @@ test("submitted testimonial waits for approval, then appears in order", async ()
   assert.equal(first, "דנה כהן");
   // untranslated testimonial stays off the English site
   assert.ok(!(await (await renderPath("/en/testimonials")).text()).includes("דנה כהן"));
+});
+
+test("lead alert email says it came from the NGQA site", () => {
+  const m = leadEmailText({ type_label: "פנייה", lang: "he", page: "/contact", fields: { name: "דנה" } });
+  assert.match(m.subject, /^\[אתר NGQA\] פנייה חדשה: דנה$/);
+  assert.ok(m.html.includes("מקור הפנייה: אתר NGQA") && m.html.includes("/contact"));
+  const en = leadEmailText({ type_label: "הרשמה לקורס", lang: "en", page: "<x>", fields: { email: "a@b.co" } });
+  assert.match(en.subject, /^\[אתר NGQA\] הרשמה לקורס חדשה \(EN\): a@b\.co$/);
+  assert.ok(!en.html.includes("<x>"));
 });

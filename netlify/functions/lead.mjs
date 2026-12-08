@@ -34,6 +34,17 @@ export async function handleLead(req, context) {
   return Response.json({ ok: true });
 }
 
+// Every alert says clearly that it came from the NGQA site (other sites send from the same Resend account).
+export const SOURCE_TAG = "[אתר NGQA]";
+export const SOURCE_BANNER = (page) => `<div style="background:#0B5D63;color:#fff;padding:10px 14px;border-radius:8px;font-weight:bold;margin-bottom:12px">📍 מקור הפנייה: אתר NGQA – www.ngqa.net${page ? ` (עמוד: ${String(page).replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }[c]))})` : ""}</div>`;
+export function leadEmailText(lead, rows = "") {
+  const lang = lead.lang && lead.lang !== "he" ? ` (${lead.lang.toUpperCase()})` : "";
+  return {
+    subject: `${SOURCE_TAG} ${lead.type_label} חדשה${lang}: ${lead.fields.name || lead.fields.email || ""}`,
+    html: `<div dir="rtl" style="font-family:Arial">${SOURCE_BANNER(lead.page)}<h2>${lead.type_label}</h2><table>${rows}</table><p>כל הפניות בממשק הניהול: https://www.ngqa.net/admin/</p></div>`,
+  };
+}
+
 async function sendEmail(lead) {
   const key = env("RESEND_API_KEY");
   if (!key) return;
@@ -47,8 +58,7 @@ async function sendEmail(lead) {
       from: env("NOTIFY_FROM") || "NGQA <onboarding@resend.dev>",
       to: [to],
       reply_to: lead.fields.email || undefined,
-      subject: `${lead.type_label} חדשה באתר${lead.lang && lead.lang !== "he" ? ` (${lead.lang.toUpperCase()})` : ""}: ${lead.fields.name || lead.fields.email || ""}`,
-      html: `<div dir="rtl" style="font-family:Arial"><h2>${lead.type_label}</h2><table>${rows}</table><p>כל הפניות בממשק הניהול: https://www.ngqa.net/admin/</p></div>`,
+      ...leadEmailText(lead, rows),
     }),
   });
 }

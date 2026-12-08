@@ -13,6 +13,7 @@ const site = await import("../netlify/functions/site.mjs");
 const lead = await import("../netlify/functions/lead.mjs");
 const admin = await import("../netlify/functions/admin.mjs");
 const media = await import("../netlify/functions/media.mjs");
+const testimonial = await import("../netlify/functions/testimonial.mjs");
 
 const TYPES = { ".css": "text/css", ".js": "text/javascript", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml", ".html": "text/html; charset=utf-8", ".webp": "image/webp", ".txt": "text/plain" };
 
@@ -39,6 +40,7 @@ http.createServer(async (req, res) => {
     if (p === "/admin") response = new Response(null, { status: 301, headers: { location: "/admin/" } });
     else if (p.startsWith("/api/admin/")) response = await admin.default(request);
     else if (p === "/api/lead") response = await lead.default(request, {});
+    else if (p === "/api/testimonial") response = await testimonial.default(request, {});
     else if (p.startsWith("/u/")) response = await media.default(request);
     else response = (p !== "/" && (await staticFile(p))) || (await site.default(request));
   } catch (e) {

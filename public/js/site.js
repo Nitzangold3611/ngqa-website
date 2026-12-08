@@ -3,13 +3,13 @@
   const LANG = document.documentElement.lang || "he";
   const I = {
     he: { more: "להמשך קריאה", less: "הצג פחות", wa: "וואטסאפ", fb: "פייסבוק", li: "לינקדאין", tg: "טלגרם", copy: "העתקת קישור", copied: "הקישור הועתק ✓",
-      reg: "בקשת ההרשמה התקבלה. נחזור אליכם בהקדם לאישור ולפרטי התשלום.", nl: "נרשמתם. מאמרים חדשים יגיעו אליכם למייל.", ok: "הפנייה התקבלה. נחזור אליכם תוך יום עסקים.",
+      reg: "בקשת ההרשמה התקבלה. נחזור אליכם בהקדם לאישור ולפרטי התשלום.", nl: "נרשמתם. מאמרים חדשים יגיעו אליכם למייל.", ok: "הפנייה התקבלה. נחזור אליכם תוך יום עסקים.", tm: "תודה רבה! ההמלצה התקבלה ותופיע באתר אחרי אישור.", photo: "אפשר לצרף רק תמונה מסוג JPG, PNG או WebP עד 4MB.",
       consent: "יש לאשר את מדיניות הפרטיות.", email: "כתובת הדוא״ל לא תקינה.", required: "נא למלא את שדות החובה.", sending: "שולח...", many: "נשלחו יותר מדי פניות. נסו שוב בעוד דקה.", fail: "השליחה נכשלה.", alt: " אפשר גם לכתוב לנו בוואטסאפ." },
     en: { more: "Read more", less: "Show less", wa: "WhatsApp", fb: "Facebook", li: "LinkedIn", tg: "Telegram", copy: "Copy link", copied: "Link copied ✓",
-      reg: "Your registration request was received. We'll get back to you soon to confirm and arrange payment.", nl: "You're subscribed. New articles will arrive by email.", ok: "Your message was received. We'll get back to you within one business day.",
+      reg: "Your registration request was received. We'll get back to you soon to confirm and arrange payment.", nl: "You're subscribed. New articles will arrive by email.", ok: "Your message was received. We'll get back to you within one business day.", tm: "Thank you! Your testimonial was received and will appear on the site once approved.", photo: "The photo must be a JPG, PNG or WebP file up to 4MB.",
       consent: "Please agree to the privacy policy.", email: "The email address isn't valid.", required: "Please fill in the required fields.", sending: "Sending...", many: "Too many messages were sent. Please try again in a minute.", fail: "Sending failed.", alt: " You can also message us on WhatsApp." },
     ru: { more: "Читать дальше", less: "Свернуть", wa: "WhatsApp", fb: "Facebook", li: "LinkedIn", tg: "Telegram", copy: "Скопировать ссылку", copied: "Ссылка скопирована ✓",
-      reg: "Заявка на запись получена. Мы скоро свяжемся с вами для подтверждения и оплаты.", nl: "Вы подписались. Новые статьи будут приходить на почту.", ok: "Сообщение получено. Мы ответим в течение рабочего дня.",
+      reg: "Заявка на запись получена. Мы скоро свяжемся с вами для подтверждения и оплаты.", nl: "Вы подписались. Новые статьи будут приходить на почту.", ok: "Сообщение получено. Мы ответим в течение рабочего дня.", tm: "Спасибо! Отзыв получен и появится на сайте после проверки.", photo: "Фото должно быть в формате JPG, PNG или WebP и не больше 4 МБ.",
       consent: "Необходимо принять политику конфиденциальности.", email: "Неверный адрес эл. почты.", required: "Заполните обязательные поля.", sending: "Отправка...", many: "Слишком много запросов. Попробуйте через минуту.", fail: "Не удалось отправить.", alt: " Можно также написать нам в WhatsApp." },
   }[LANG] || {};
   const btn = document.querySelector(".menu-btn");
@@ -84,7 +84,7 @@
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenu(); });
 
-  const MESSAGES = { registration: I.reg, newsletter: I.nl, default: I.ok };
+  const MESSAGES = { registration: I.reg, newsletter: I.nl, testimonial: I.tm, default: I.ok };
 
   document.querySelectorAll("form[data-form]").forEach((form) => {
     form.addEventListener("submit", async (e) => {
@@ -106,6 +106,12 @@
         return;
       }
       const fd = new FormData(form);
+      const file = form.querySelector("input[type=file]")?.files?.[0];
+      if (file && (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 4 * 1024 * 1024)) {
+        msg.classList.add("err");
+        msg.textContent = I.photo;
+        return;
+      }
       const fields = {};
       for (const [k, v] of fd.entries()) if (typeof v === "string") fields[k] = v;
       const sel = form.querySelector("select[name=batch_id]");
@@ -114,11 +120,14 @@
       const orig = submit.textContent;
       submit.textContent = I.sending;
       try {
-        const res = await fetch("/api/lead", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ type: form.dataset.form, website: fields.website || "", page: location.pathname, lang: LANG, fields }),
-        });
+        // Forms with their own endpoint (testimonial with a photo) are sent as-is; the rest go to the leads API as JSON.
+        const res = form.dataset.endpoint
+          ? await fetch(form.dataset.endpoint, { method: "POST", body: fd })
+          : await fetch("/api/lead", {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({ type: form.dataset.form, website: fields.website || "", page: location.pathname, lang: LANG, fields }),
+            });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || (res.status === 429 ? I.many : I.fail));
         msg.classList.add("ok");

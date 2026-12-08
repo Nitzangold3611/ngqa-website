@@ -121,3 +121,13 @@ a { color: var(--teal-d); }
 .pill { white-space: nowrap; }
 .sticky-save { flex-wrap: wrap; }
 .sticky-save .btn { white-space: nowrap; }
+
+/* testimonials */
+.row .thumb.round { width: 44px; height: 44px; border-radius: 50%; }
+.pill.home { background: #fff1e2; color: #a85406; }
+.row .sub.full { color: var(--ink-2); white-space: pre-wrap; margin: 4px 0; max-width: 70ch; }
+.muted { color: var(--ink-3); font-weight: 400; }
+.sub-h { font-size: 18px; margin: 26px 0 10px; }
+.list.pending .row { background: #fffaf3; border-color: #f3c58a; }
+.hint-line { color: var(--ink-3); font-size: 14px; margin: 18px 0 8px; }
+.btn.icon { min-width: 34px; padding-inline: 8px; }

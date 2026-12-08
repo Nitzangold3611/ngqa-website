@@ -10,9 +10,10 @@ process.env.ADMIN_PASSWORD = "secret-test";
 const { renderPath } = await import("../netlify/functions/site.mjs");
 const { handleLead } = await import("../netlify/functions/lead.mjs");
 const { handleAdmin } = await import("../netlify/functions/admin.mjs");
+const { handleTestimonial } = await import("../netlify/functions/testimonial.mjs");
 const seed = (await import("../lib/seed.mjs")).default;
 
-const pages = ["/", "/about", "/courses", "/courses/schedule", "/services", "/web-development", "/blog", "/contact", "/privacy", "/accessibility",
+const pages = ["/", "/about", "/courses", "/courses/schedule", "/services", "/web-development", "/blog", "/testimonials", "/recommend", "/contact", "/privacy", "/accessibility",
   ...seed.courses.map((c) => "/courses/" + c.slug), ...seed.posts.map((p) => "/blog/" + p.slug)];
 
 const all = pages.flatMap((p) => [p, "/en" + (p === "/" ? "" : p), "/ru" + (p === "/" ? "" : p)]);
@@ -78,4 +79,62 @@ test("price formatting", async () => {
   assert.equal(fmtPrice("5,499"), "₪5,499");
   assert.equal(fmtPrice(""), "");
   assert.equal(fmtPrice("לפי הצעת מחיר"), "לפי הצעת מחיר");
+});
+
+// ---------- testimonials ----------
+const tmForm = (fields, file) => {
+  const fd = new FormData();
+  for (const [k, v] of Object.entries(fields)) fd.append(k, v);
+  if (file) fd.append("photo", file, "me.png");
+  return new Request("http://x/api/testimonial", { method: "POST", body: fd });
+};
+async function adminCookie() {
+  const r = await handleAdmin(new Request("http://x/api/admin/login", { method: "POST", body: JSON.stringify({ password: "secret-test" }) }));
+  return r.headers.get("set-cookie").split(";")[0];
+}
+test("home shows 3 testimonials and a link to all of them", async () => {
+  const html = await (await renderPath("/")).text();
+  const home = html.slice(html.indexOf('class="quotes three"'));
+  assert.equal((home.slice(0, home.indexOf("</section>")).match(/<figure class="quote/g) || []).length, 3);
+  assert.match(html, /href="\/testimonials">לכל ההמלצות \(7\)/);
+  const all = await (await renderPath("/testimonials")).text();
+  assert.equal((all.match(/<figure class="quote/g) || []).length, 7);
+});
+test("recommend page is not indexed and not in the sitemap", async () => {
+  assert.match(await (await renderPath("/recommend")).text(), /<meta name="robots" content="noindex">/);
+  const sm = await (await renderPath("/sitemap.xml")).text();
+  assert.ok(!sm.includes("/recommend") && sm.includes("/testimonials"));
+});
+test("testimonial form validates", async () => {
+  assert.equal((await handleTestimonial(tmForm({ name: "דנה", text: "קצר", consent: "on" }), {})).status, 400);
+  assert.equal((await handleTestimonial(tmForm({ name: "דנה", text: "קורס מצוין, ממליצה בחום" }), {})).status, 400);
+  const bad = new File(["x"], "a.txt", { type: "text/plain" });
+  assert.equal((await handleTestimonial(tmForm({ name: "דנה", text: "קורס מצוין, ממליצה בחום", consent: "on" }, bad), {})).status, 400);
+});
+test("submitted testimonial waits for approval, then appears in order", async () => {
+  const png = new File([new Uint8Array([137, 80, 78, 71])], "me.png", { type: "image/png" });
+  assert.equal((await handleTestimonial(tmForm({ name: "דנה כהן", role: "בודקת תוכנה", text: "קורס מצוין, ממליצה בחום", consent: "on", lang: "he" }, png), {})).status, 200);
+  assert.ok(!(await (await renderPath("/testimonials")).text()).includes("דנה כהן"), "not shown before approval");
+  const cookie = await adminCookie();
+  const { submissions } = await (await handleAdmin(new Request("http://x/api/admin/submissions", { headers: { cookie } }))).json();
+  assert.equal(submissions.length, 1);
+  assert.match(submissions[0].photo_url, /^\/u\/tm-.+\.png$/);
+  const ap = await handleAdmin(new Request(`http://x/api/admin/submissions/${submissions[0].id}/approve`, { method: "POST", headers: { cookie } }));
+  assert.equal(ap.status, 200);
+  const all = await (await renderPath("/testimonials")).text();
+  const names = [...all.matchAll(/<figcaption>[\s\S]*?<strong>([^<]+)<\/strong>/g)].map((m) => m[1]);
+  assert.equal(names.length, 8);
+  assert.equal(names.at(-1), "דנה כהן", "added at the end");
+  assert.match(all, /class="av" src="\/u\/tm-/);
+  const left = await (await handleAdmin(new Request("http://x/api/admin/submissions", { headers: { cookie } }))).json();
+  assert.equal(left.submissions.length, 0);
+  // move it to the top: it becomes the first testimonial on the home page
+  const { testimonials } = await (await handleAdmin(new Request("http://x/api/admin/data", { headers: { cookie } }))).json();
+  const items = testimonials.map((t) => ({ ...t, order: t.author_name === "דנה כהן" ? 0 : (t.order ?? 5) }));
+  assert.equal((await handleAdmin(new Request("http://x/api/admin/collection/testimonials", { method: "PUT", headers: { cookie }, body: JSON.stringify({ items }) }))).status, 200);
+  const home = await (await renderPath("/")).text();
+  const first = home.slice(home.indexOf('class="quotes three"')).match(/<strong>([^<]+)<\/strong>/)[1];
+  assert.equal(first, "דנה כהן");
+  // untranslated testimonial stays off the English site
+  assert.ok(!(await (await renderPath("/en/testimonials")).text()).includes("דנה כהן"));
 });

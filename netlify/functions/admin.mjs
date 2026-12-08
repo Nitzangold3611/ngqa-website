@@ -1,6 +1,6 @@
 // Admin API: login, content CRUD, settings, image uploads, leads.
 import { checkPassword, sessionCookie, clearCookie, isAdmin } from "../../lib/auth.mjs";
-import { COLLECTIONS, getAll, saveCollection, saveSettings, getSettings, getCollection, listLeads, updateLead, deleteLead, store, env } from "../../lib/store.mjs";
+import { COLLECTIONS, getAll, saveCollection, saveSettings, getSettings, getCollection, listLeads, updateLead, deleteLead, listSubmissions, getSubmission, deleteSubmission, store, env } from "../../lib/store.mjs";
 import { SCHEMA, SETTINGS_SCHEMA } from "../../lib/schema.mjs";
 import { TRANSLATABLE } from "../../lib/i18n.mjs";
 import { listClients, addClient, updateClient, deleteClient, clientFeatures } from "../../lib/console.mjs";
@@ -121,6 +121,30 @@ export async function handleAdmin(req) {
     return json(r.data, r.status);
   }
 
+  // Testimonials sent through the public link: approve (adds to the end of the list, visible) or delete.
+  if (route === "submissions" && method === "GET") return json({ submissions: await listSubmissions() });
+  if ((m = route.match(/^submissions\/([\w-]+)\/approve$/)) && method === "POST") {
+    const sub = await getSubmission(m[1]);
+    if (!sub) return json({ error: "לא נמצא" }, 404);
+    // Number the current list in its display order (items without an order keep their place), new one goes last.
+    const list = (await getCollection("testimonials"))
+      .map((t, i) => [t, i]).sort(([x, i], [y, j]) => (x.order ?? 1e6 + i) - (y.order ?? 1e6 + j))
+      .map(([t], k) => ({ ...t, order: k + 1 }));
+    const maxOrder = list.length;
+    const item = { id: crypto.randomUUID(), author_name: sub.name, author_role: sub.role || "", author_company: "", text: sub.text, photo_url: sub.photo_url || "", type: "", is_visible: true, order: maxOrder + 1, submitted_at: sub.created_at };
+    if (sub.lang && sub.lang !== "he") { item.lang_original = sub.lang; item.i18n = { [sub.lang]: { author_name: sub.name, author_role: sub.role || "", text: sub.text } }; }
+    list.push(item);
+    await saveCollection("testimonials", list);
+    await deleteSubmission(sub.id);
+    await purge();
+    return json({ item, items: list });
+  }
+  if ((m = route.match(/^submissions\/([\w-]+)$/)) && method === "DELETE") {
+    const sub = await getSubmission(m[1]);
+    if (sub?.photo_url?.startsWith("/u/")) await (await store("uploads")).delete(sub.photo_url.slice(3)).catch(() => {});
+    await deleteSubmission(m[1]);
+    return json({ ok: true });
+  }
   if (route === "leads" && method === "GET") return json({ leads: await listLeads() });
   if ((m = route.match(/^leads\/([\w-]+)$/))) {
     if (method === "PATCH") {

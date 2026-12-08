@@ -40,6 +40,8 @@ export async function renderPath(pathname, search = "") {
   if (path === "/web-development") return html(R.webdevPage(data));
   if (path === "/blog") return html(R.blogPage(data));
   if (path === "/contact") return html(R.contactPage(data, q.get("topic") || ""));
+  if (path === "/testimonials") return html(R.testimonialsPage(data));
+  if (path === "/recommend") return html(R.recommendPage(data));
   if (path === "/privacy") return html(R.privacyPage(data));
   if (path === "/accessibility" || path === "/negishut") return html(R.accessibilityPage(data));
   if (path === "/sitemap.xml" && lang !== "he") return new Response(null, { status: 301, headers: { location: "/sitemap.xml" } });

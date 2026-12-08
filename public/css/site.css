@@ -469,3 +469,14 @@ html[lang="ru"] .hero h1 { font-size: clamp(1.9rem, 3.2vw, 3.6rem); }
 .seat.sure svg { width: 14px; height: 14px; }
 .min-note { display: block; font-size: .82rem; color: var(--ink-3); margin-top: 4px; }
 .batch-banner .min-note { display: inline; margin: 0; }
+
+/* testimonials: homepage row of three, avatars, "all testimonials" link, public form */
+.quotes.three { columns: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; align-items: start; }
+.quotes.three .quote { margin: 0; }
+.quote figcaption { flex-direction: row; align-items: center; gap: 12px; }
+.quote figcaption > div { display: flex; flex-direction: column; min-width: 0; }
+.quote .av { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex: none; background: var(--mist); }
+.quote .av-ini { display: grid; place-items: center; background: var(--teal-d); color: var(--white); font: 1.25rem var(--display); }
+.more-row { text-align: center; margin: 28px 0 0; }
+.form input[type=file] { padding: 10px; background: var(--white); }
+.form .hint { display: block; color: var(--ink-3); font-size: .85rem; font-weight: 400; margin-top: 4px; }

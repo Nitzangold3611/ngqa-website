@@ -2,11 +2,20 @@
 
 > **Working rule (from 2026-12-03, 19:13):** changes are saved locally only (commits on `dev`, not pushed). Nothing goes to GitHub or Netlify until Nitzan says "upload". Every push triggers a deploy.
 
-## ⏳ Waiting to upload (local only, not on GitHub or Netlify)
+## ⏳ Waiting to upload (local only, not yet on www.ngqa.net)
 
 _(nothing at the moment)_
 
 ## ✅ Already uploaded to `dev` (shows on ngqa-website.netlify.app)
+
+### v1.4.0: testimonials (uploaded 08/12, live on www.ngqa.net)
+- [x] Home page: the first 3 visible testimonials in a row, each with a small round photo (or the first letter of the name if there's no photo)
+- [x] More than 3: a "לכל ההמלצות (N)" button leading to a new testimonials page /testimonials (also in /en and /ru)
+- [x] Public testimonial link /recommend (+ /en/recommend, /ru/recommend): full name, role (optional), testimonial, photo (optional, up to 4MB), publication consent. Not indexed in Google
+- [x] Submissions wait in the admin under "המלצות" → "ממתינות לאישור", with buttons to approve and display on the site, or to delete; an email arrives for every new testimonial
+- [x] Ordering with ▲▼ arrows; the first 3 are marked "בעמוד הראשי". Photo and order fields added to the testimonial edit form
+- [x] Copy / WhatsApp link box at the top of the testimonials list
+- [x] English/Russian sites show only testimonials that have a translation (adding a translation is done in the language tabs)
 
 ### v1.3.0: central console – clients and features (uploaded 07/12, live on www.ngqa.net)
 - [x] New admin screen **"Clients and features"** (at the bottom of the menu): the list of client sites on the restaurant system (Parco template), with their live and test site addresses

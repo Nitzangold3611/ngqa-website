@@ -4,7 +4,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
 import { renderClients, renderClientFeatures } from "./console.js?v=1.3.0";
 const view = $("#view");
-let SCHEMA, DATA, LEADS = [];
+let SCHEMA, DATA, LEADS = [], SUBS = [];
 let dirty = false;
 
 function toast(msg, bad = false) {
@@ -39,7 +39,7 @@ $("#logout").addEventListener("click", async () => { await api("logout", { metho
 
 async function boot() {
   try { await api("me"); } catch { return showLogin(); }
-  [SCHEMA, DATA, { leads: LEADS }] = await Promise.all([api("schema"), api("data"), api("leads")]);
+  [SCHEMA, DATA, { leads: LEADS }, { submissions: SUBS }] = await Promise.all([api("schema"), api("data"), api("leads"), api("submissions").catch(() => ({ submissions: [] }))]);
   $("#login").hidden = true;
   $("#app").hidden = false;
   renderNav();
@@ -49,7 +49,7 @@ async function boot() {
 function renderNav() {
   const newCount = LEADS.filter((l) => l.status === "new").length;
   const links = [["#dashboard", "ראשי"], ["#leads", "פניות והרשמות", newCount], "sep"];
-  for (const [k, v] of Object.entries(SCHEMA.collections)) links.push(["#c/" + k, v.label]);
+  for (const [k, v] of Object.entries(SCHEMA.collections)) links.push(["#c/" + k, v.label, k === "testimonials" ? SUBS.length : 0]);
   links.push("sep", ["#settings", "הגדרות ותוכן עמודים"], "sep", ["#clients", "לקוחות ופיצ׳רים"]);
   $("#side-nav").innerHTML = links.map((l) => (l === "sep" ? '<div class="sep"></div>' : `<a href="${l[0]}">${l[1]}${l[2] ? `<span class="badge">${l[2]}</span>` : ""}</a>`)).join("");
   markNav();
@@ -99,6 +99,7 @@ function renderDashboard() {
   <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap">
     <a class="btn" href="#c/batches/new">מחזור חדש</a><a class="btn" href="#c/posts/new">מאמר חדש</a><a class="btn" href="#c/courses/new">קורס חדש</a><a class="btn" href="#c/projects/new">פרויקט חדש</a>
   </div>
+  ${SUBS.length ? `<div class="warn"><strong>${SUBS.length === 1 ? "המלצה חדשה ממתינה" : `${SUBS.length} המלצות חדשות ממתינות`} לאישור.</strong> <a href="#c/testimonials">לאישור ולקביעת הסדר</a></div>` : ""}
   ${belowMin().length ? `<div class="warn"><strong>מחזורים שמתחילים בשבועיים הקרובים ועדיין לא הגיעו למינימום:</strong><ul>${belowMin().map((b) => `<li><a href="#c/batches/${b.id}">${esc(itemTitle("batches", b))}</a>: נרשמו ${b.registered_count || 0} מתוך מינימום ${b.min_participants}</li>`).join("")}</ul></div>` : ""}
   ${upcoming === 0 ? `<p class="empty" style="margin-top:24px">אין מחזורים עתידיים פתוחים, ולכן לוח המחזורים באתר מציג הודעה שאין מחזורים. <a href="#c/batches/new">להוספת מחזור</a></p>` : ""}`;
 }
@@ -148,6 +149,7 @@ function sorted(name) {
   const sch = SCHEMA.collections[name];
   const list = DATA[name].slice();
   if (!sch.sort) return list;
+  if (sch.sort === "order") return list.map((x, i) => [x, i]).sort(([a, i], [b, j]) => (a.order ?? 1e6 + i) - (b.order ?? 1e6 + j)).map(([x]) => x);
   const desc = sch.sort.startsWith("-");
   const key = sch.sort.replace("-", "");
   return list.sort((a, b) => {
@@ -160,22 +162,55 @@ function renderList(name) {
   const sch = SCHEMA.collections[name];
   const items = sorted(name);
   const today = new Date().toISOString().slice(0, 10);
+  const isTm = name === "testimonials";
+  const homeIds = isTm ? items.filter((t) => t.is_visible !== false).slice(0, 3).map((t) => t.id) : [];
   view.innerHTML = `<div class="bar"><h1>${sch.label}</h1><div class="actions"><a class="btn orange" href="#c/${name}/new">+ ${sch.item} חדש</a></div></div>
+  ${isTm ? tmTopHTML() : ""}
   ${items.length ? `<div class="list">${items
     .map((it) => {
-      const img = it.image_url || it.logo_url;
+      const img = it.image_url || it.logo_url || it.photo_url;
       const hidden = it.is_visible === false || it.is_published === false;
       let sub = "";
       if (name === "batches") sub = `${it.days || ""} ${it.time || ""} · ${it.location || ""} · נרשמו ${it.registered_count || 0}/${it.total_seats || 0}${it.min_participants ? ` · מינימום ${it.min_participants}${Number(it.registered_count || 0) >= Number(it.min_participants) ? " ✓ יוצא לפועל" : ` · חסרים ${Number(it.min_participants) - Number(it.registered_count || 0)}`}` : ""}${it.start_date < today ? " · עבר" : ""}`;
       if (name === "courses") sub = `/courses/${it.slug}`;
       if (name === "posts") sub = `${it.published_at || ""} · ${it.category || ""}`;
       if (name === "faq") sub = it.page === "webdev" ? "עמוד פיתוח אתרים" : "דף הבית";
+      if (isTm) sub = String(it.text || "").slice(0, 110) + (String(it.text || "").length > 110 ? "…" : "");
       return `<div class="row">${img ? `<img class="thumb" src="${esc(img)}" alt="">` : `<span class="thumb"></span>`}
-        <div><div class="t">${esc(itemTitle(name, it))}${hidden ? '<span class="pill off">מוסתר</span>' : ""}${(SCHEMA.translatable?.[name] || []).length && !["batches"].includes(name) ? LANGS.slice(1).map(([l]) => `<span class="pill ${hasTr(it, name, l) ? "" : "off"}" title="${hasTr(it, name, l) ? "יש תרגום" : "חסר תרגום"}">${l.toUpperCase()}</span>`).join("") : ""}${name === "batches" && it.status ? `<span class="pill">${{ open: "פתוח", full: "מלא", closed: "סגור" }[it.status] || it.status}</span>` : ""}</div><div class="sub">${esc(sub)}</div></div>
-        <div class="acts"><a class="btn sm" href="#c/${name}/${it.id}">עריכה</a>${name === "batches" && batchUrl(it) ? `<button class="btn sm ghost" data-sharetoggle="${it.id}">שיתוף</button>` : ""}<button class="btn sm ghost" data-dup="${it.id}">שכפול</button><button class="btn sm danger" data-del="${it.id}">מחיקה</button></div></div>`;
+        <div><div class="t">${esc(itemTitle(name, it))}${hidden ? '<span class="pill off">מוסתר</span>' : ""}${homeIds.includes(it.id) ? '<span class="pill home">בעמוד הראשי</span>' : ""}${(SCHEMA.translatable?.[name] || []).length && !["batches"].includes(name) ? LANGS.slice(1).map(([l]) => `<span class="pill ${hasTr(it, name, l) ? "" : "off"}" title="${hasTr(it, name, l) ? "יש תרגום" : "חסר תרגום"}">${l.toUpperCase()}</span>`).join("") : ""}${name === "batches" && it.status ? `<span class="pill">${{ open: "פתוח", full: "מלא", closed: "סגור" }[it.status] || it.status}</span>` : ""}</div><div class="sub">${esc(sub)}</div></div>
+        <div class="acts">${isTm ? `<button class="btn sm ghost icon" data-move="-1" data-id="${it.id}" title="למעלה" aria-label="להזיז למעלה">▲</button><button class="btn sm ghost icon" data-move="1" data-id="${it.id}" title="למטה" aria-label="להזיז למטה">▼</button>` : ""}<a class="btn sm" href="#c/${name}/${it.id}">עריכה</a>${name === "batches" && batchUrl(it) ? `<button class="btn sm ghost" data-sharetoggle="${it.id}">שיתוף</button>` : ""}<button class="btn sm ghost" data-dup="${it.id}">שכפול</button><button class="btn sm danger" data-del="${it.id}">מחיקה</button></div></div>`;
     })
     .join("")}</div>` : `<p class="empty">אין עדיין פריטים. <a href="#c/${name}/new">להוספת ${sch.item}</a></p>`}`;
   view.onclick = async (e) => {
+    const mv = e.target.closest("[data-move]");
+    if (mv) {
+      const list = sorted(name);
+      const i = list.findIndex((x) => x.id === mv.dataset.id), j = i + Number(mv.dataset.move);
+      if (j < 0 || j >= list.length) return;
+      [list[i], list[j]] = [list[j], list[i]];
+      const order = Object.fromEntries(list.map((x, k) => [x.id, k + 1]));
+      if (await saveCol(name, DATA[name].map((x) => ({ ...x, order: order[x.id] })), "הסדר עודכן")) renderList(name);
+      return;
+    }
+    const ap = e.target.closest("[data-approve]");
+    if (ap) {
+      ap.disabled = true;
+      try {
+        const { items } = await api(`submissions/${ap.dataset.approve}/approve`, { method: "POST" });
+        DATA.testimonials = items;
+        SUBS = SUBS.filter((x) => x.id !== ap.dataset.approve);
+        toast("ההמלצה אושרה ומוצגת באתר ✓ אפשר להזיז אותה בחצים");
+        renderNav(); renderList(name);
+      } catch (x) { toast(x.message, true); ap.disabled = false; }
+      return;
+    }
+    const rj = e.target.closest("[data-reject]");
+    if (rj) {
+      const sb = SUBS.find((x) => x.id === rj.dataset.reject);
+      if (!confirm(`למחוק את ההמלצה של "${sb?.name}"? היא לא תוצג באתר ואי אפשר לבטל.`)) return;
+      try { await api("submissions/" + rj.dataset.reject, { method: "DELETE" }); SUBS = SUBS.filter((x) => x.id !== rj.dataset.reject); toast("נמחק ✓"); renderNav(); renderList(name); } catch (x) { toast(x.message, true); }
+      return;
+    }
     const st = e.target.closest("[data-sharetoggle]");
     if (st) {
       const row = st.closest(".row");
@@ -202,6 +237,22 @@ function renderList(name) {
       location.hash = `#c/${name}/${it.id}`;
     }
   };
+}
+
+// Testimonials page top: the link to send people + submissions waiting for approval.
+function tmTopHTML() {
+  const url = `${location.origin}/recommend`;
+  const t = encodeURIComponent("אשמח מאוד אם תכתבו לי המלצה קצרה על העבודה איתי. זה לוקח דקה:");
+  return `<div class="share-box"><div><strong>קישור לבקשת המלצה</strong><small>שלחו את הקישור למי שתרצו. ההמלצה שימלאו תגיע לכאן לאישור, ורק אחרי האישור תוצג באתר.</small></div>
+    <div class="share-row"><input type="text" readonly value="${esc(url)}" dir="ltr" onclick="this.select()"><button type="button" class="btn sm" data-copy="${esc(url)}">העתקה</button>
+    <a class="btn sm ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${t}%20${encodeURIComponent(url)}">שליחה בוואטסאפ</a>
+    <a class="btn sm ghost" target="_blank" rel="noopener" href="${esc(url)}">פתיחת הטופס</a></div>
+    <small>יש גם גרסה באנגלית וברוסית: <span dir="ltr">${esc(location.origin)}/en/recommend</span> · <span dir="ltr">${esc(location.origin)}/ru/recommend</span></small></div>
+  ${SUBS.length ? `<h2 class="sub-h">ממתינות לאישור (${SUBS.length})</h2><div class="list pending">${SUBS.map((sb) => `<div class="row">${sb.photo_url ? `<img class="thumb round" src="${esc(sb.photo_url)}" alt="">` : `<span class="thumb round"></span>`}
+      <div><div class="t">${esc(sb.name)}${sb.role ? ` <span class="muted">· ${esc(sb.role)}</span>` : ""}${sb.lang && sb.lang !== "he" ? `<span class="pill">${sb.lang.toUpperCase()}</span>` : ""}</div><div class="sub full">${esc(sb.text)}</div><div class="sub">${new Date(sb.created_at).toLocaleString("he-IL")}</div></div>
+      <div class="acts"><button class="btn sm orange" data-approve="${sb.id}">אישור והצגה באתר</button><button class="btn sm danger" data-reject="${sb.id}">מחיקה</button></div></div>`).join("")}</div>
+    <h2 class="sub-h">המלצות באתר</h2>` : ""}
+  <p class="hint-line">שלוש ההמלצות הראשונות שמוצגות באתר מופיעות בעמוד הראשי. משנים את הסדר בחצים ▲▼.</p>`;
 }
 
 async function saveCol(name, items, msg = "נשמר") {
